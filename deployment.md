@@ -15,7 +15,7 @@
 
 ## أوامر البناء المحلي
 ```bash
-npm install
+npm install --legacy-peer-deps
 VITE_BASE_PATH=/arabic-keyboard/ npm run build
 ```
 
