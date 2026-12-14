@@ -3,7 +3,7 @@ import { buildZipBlob, ZipFileEntry } from '../utils/zipBuilder';
 const MANIFEST_JSON = `{
   "manifest_version": 3,
   "name": "لوحة المفاتيح العربية — كتابة وتحويل مباشر",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "لوحة مفاتيح عربية بصرية بتصميم زجاجي عصري، أو تحويل مباشر من لوحة المفاتيح الإنجليزية إلى العربية وفق نظام Lexilogos.",
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
@@ -66,8 +66,6 @@ chrome.runtime.onStartup.addListener(() => {
 `;
 
 const TRANSLITERATE_JS = `(function () {
-  if (window.__ArabicLexilogosEngine) return;
-
   const SINGLE_CHAR_MAP = {
     a: 'ا', b: 'ب', t: 'ت', j: 'ج', H: 'ح', K: 'خ', d: 'د', r: 'ر', z: 'ز',
     s: 'س', S: 'ص', D: 'ض', T: 'ط', Z: 'ظ', g: 'ع', f: 'ف', q: 'ق',
@@ -513,8 +511,13 @@ const POPUP_JS = `document.addEventListener('DOMContentLoaded', () => {
 `;
 
 const CONTENT_JS = `(function () {
-  if (window.__arabicGlassKeyboardLoaded) return;
+  if (typeof window.__arabicGlassKeyboardCleanup === 'function') {
+    try { window.__arabicGlassKeyboardCleanup(); } catch (_) {}
+  }
   window.__arabicGlassKeyboardLoaded = true;
+  const ac = new AbortController();
+  const listenerOpts = { capture: true, signal: ac.signal };
+  let destroyed = false;
 
   const ROWS = [
     [
@@ -986,7 +989,7 @@ const CONTENT_JS = `(function () {
     } else {
       hideKeyboardNow();
     }
-  }, true);
+  }, listenerOpts);
 
   window.addEventListener('mousedown', (e) => {
     if (isEventInsideKeyboard(e)) return;
@@ -996,7 +999,7 @@ const CONTENT_JS = `(function () {
     } else {
       hideKeyboardNow();
     }
-  }, true);
+  }, listenerOpts);
 
   window.addEventListener('focusout', () => {
     if (state.mode !== 'visual' || !keyboardVisible) return;
@@ -1007,7 +1010,7 @@ const CONTENT_JS = `(function () {
         hideKeyboardNow();
       }
     }, 80);
-  }, true);
+  }, listenerOpts);
 
   // Double-Shift quick toggle between Arabic (transliterate) and English (disabled)
   let shiftCleanTap = false;
@@ -1062,18 +1065,22 @@ const CONTENT_JS = `(function () {
     }, 1300);
   }
 
+  function isShiftEvent(e) {
+    return e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight';
+  }
+
   window.addEventListener('keyup', (e) => {
-    if (e.key !== 'Shift') return;
+    if (!isShiftEvent(e)) return;
     const now = Date.now();
-    const isCleanTap = shiftCleanTap && now - shiftDownAt <= 280;
+    const isCleanTap = shiftCleanTap && now - shiftDownAt <= 500;
     shiftCleanTap = false;
     if (!isCleanTap) {
       lastShiftTapAt = 0;
       return;
     }
-    if (lastShiftTapAt > 0 && now - lastShiftTapAt <= 380) {
+    if (lastShiftTapAt > 0 && now - lastShiftTapAt <= 650) {
       lastShiftTapAt = 0;
-      if (getLiveTarget()) {
+      if (getLiveTarget() || state.mode === 'transliterate') {
         const nextMode = state.mode === 'transliterate' ? 'disabled' : 'transliterate';
         applyNewState({ mode: nextMode }, false);
         chrome.storage.local.set({ mode: nextMode });
@@ -1082,11 +1089,16 @@ const CONTENT_JS = `(function () {
     } else {
       lastShiftTapAt = now;
     }
-  }, true);
+  }, listenerOpts);
+
+  window.addEventListener('blur', () => {
+    shiftCleanTap = false;
+    lastShiftTapAt = 0;
+  }, { signal: ac.signal });
 
   // Physical keyboard transliteration for Mode 2 + Double-Shift tracking
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Shift') {
+    if (isShiftEvent(e)) {
       if (!e.repeat) {
         shiftCleanTap = true;
         shiftDownAt = Date.now();
@@ -1150,9 +1162,10 @@ const CONTENT_JS = `(function () {
       }
       document.execCommand('insertText', false, res.insertText);
     }
-  }, true);
+  }, listenerOpts);
 
   function applyNewState(nextState, forceShow) {
+    if (destroyed) return;
     if (nextState.mode !== undefined) state.mode = nextState.mode || 'visual';
     if (nextState.theme !== undefined) state.theme = nextState.theme || 'light';
     if (nextState.showHints !== undefined) state.showHints = nextState.showHints !== false;
@@ -1167,6 +1180,22 @@ const CONTENT_JS = `(function () {
     }
   }
 
+  function handleStorageChange(changes) {
+    if (destroyed) return;
+    applyNewState({
+      mode: changes.mode ? changes.mode.newValue : undefined,
+      theme: changes.theme ? changes.theme.newValue : undefined,
+      showHints: changes.showHints ? changes.showHints.newValue : undefined
+    }, false);
+  }
+
+  function handleRuntimeMessage(msg) {
+    if (destroyed) return;
+    if (msg && msg.type === 'ARABIC_KB_SYNC') {
+      applyNewState(msg.state || {}, Boolean(msg.forceShow));
+    }
+  }
+
   chrome.storage.local.get(['mode', 'theme', 'showHints'], (res) => {
     applyNewState({
       mode: res.mode || 'visual',
@@ -1175,19 +1204,19 @@ const CONTENT_JS = `(function () {
     }, false);
   });
 
-  chrome.storage.onChanged.addListener((changes) => {
-    applyNewState({
-      mode: changes.mode ? changes.mode.newValue : undefined,
-      theme: changes.theme ? changes.theme.newValue : undefined,
-      showHints: changes.showHints ? changes.showHints.newValue : undefined
-    }, false);
-  });
+  chrome.storage.onChanged.addListener(handleStorageChange);
+  chrome.runtime.onMessage.addListener(handleRuntimeMessage);
 
-  chrome.runtime.onMessage.addListener((msg) => {
-    if (msg && msg.type === 'ARABIC_KB_SYNC') {
-      applyNewState(msg.state || {}, Boolean(msg.forceShow));
-    }
-  });
+  window.__arabicGlassKeyboardCleanup = () => {
+    destroyed = true;
+    ac.abort();
+    if (hideTimer) clearTimeout(hideTimer);
+    if (toastTimer) clearTimeout(toastTimer);
+    try { chrome.storage.onChanged.removeListener(handleStorageChange); } catch (_) {}
+    try { chrome.runtime.onMessage.removeListener(handleRuntimeMessage); } catch (_) {}
+    if (hostEl && hostEl.parentNode) hostEl.parentNode.removeChild(hostEl);
+    if (toastHost && toastHost.parentNode) toastHost.parentNode.removeChild(toastHost);
+  };
 })();
 `;
 

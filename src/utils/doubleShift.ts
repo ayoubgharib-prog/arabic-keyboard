@@ -1,5 +1,5 @@
 /**
- * Creates a Double-Shift detector that triggers only on two quick, clean Shift taps
+ * Creates a Double-Shift detector that triggers only on two clean Shift taps
  * without any other key pressed in between (so uppercase letters like H, K, S never trigger it).
  */
 export function createDoubleShiftDetector(onTrigger: () => void) {
@@ -7,8 +7,14 @@ export function createDoubleShiftDetector(onTrigger: () => void) {
   let shiftDownAt = 0;
   let lastTapAt = 0;
 
-  const handleKeyDown = (key: string, repeat: boolean) => {
-    if (key === 'Shift') {
+  const MAX_TAP_DURATION_MS = 500;
+  const MAX_DOUBLE_TAP_GAP_MS = 650;
+
+  const isShiftKey = (key: string, code?: string) =>
+    key === 'Shift' || code === 'ShiftLeft' || code === 'ShiftRight';
+
+  const handleKeyDown = (key: string, repeat: boolean, code?: string) => {
+    if (isShiftKey(key, code)) {
       if (!repeat) {
         shiftCleanTap = true;
         shiftDownAt = Date.now();
@@ -19,10 +25,10 @@ export function createDoubleShiftDetector(onTrigger: () => void) {
     lastTapAt = 0;
   };
 
-  const handleKeyUp = (key: string) => {
-    if (key !== 'Shift') return;
+  const handleKeyUp = (key: string, code?: string) => {
+    if (!isShiftKey(key, code)) return;
     const now = Date.now();
-    const isCleanTap = shiftCleanTap && now - shiftDownAt <= 280;
+    const isCleanTap = shiftCleanTap && now - shiftDownAt <= MAX_TAP_DURATION_MS;
     shiftCleanTap = false;
 
     if (!isCleanTap) {
@@ -30,7 +36,7 @@ export function createDoubleShiftDetector(onTrigger: () => void) {
       return;
     }
 
-    if (lastTapAt > 0 && now - lastTapAt <= 380) {
+    if (lastTapAt > 0 && now - lastTapAt <= MAX_DOUBLE_TAP_GAP_MS) {
       lastTapAt = 0;
       onTrigger();
     } else {

@@ -64,7 +64,7 @@ export const GlassExtensionPreview: React.FC = () => {
   );
 
   const handlePhysicalKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    doubleShiftRef.current.handleKeyDown(e.key, e.repeat);
+    doubleShiftRef.current.handleKeyDown(e.key, e.repeat, e.code);
     if (extMode !== 'transliterate') return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
     if (e.key.length !== 1) return;
@@ -225,7 +225,7 @@ export const GlassExtensionPreview: React.FC = () => {
                 if (extMode === 'visual') setShowKeyboard(true);
               }}
               onKeyDown={handlePhysicalKeyDown}
-              onKeyUp={(e) => doubleShiftRef.current.handleKeyUp(e.key)}
+              onKeyUp={(e) => doubleShiftRef.current.handleKeyUp(e.key, e.code)}
               onBlur={() => doubleShiftRef.current.reset()}
               placeholder={
                 extMode === 'transliterate'

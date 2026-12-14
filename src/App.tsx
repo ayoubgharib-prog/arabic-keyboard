@@ -108,8 +108,35 @@ export function App() {
     })
   );
 
+  useEffect(() => {
+    if (isA4Mode) return;
+    const isIsolatedInput = () => {
+      const id = document.activeElement?.id;
+      return id === 'extension-sandbox-input' || id === 'latin-batch-input';
+    };
+    const handleWindowKeyDown = (e: KeyboardEvent) => {
+      if (isIsolatedInput()) return;
+      doubleShiftRef.current.handleKeyDown(e.key, e.repeat, e.code);
+    };
+    const handleWindowKeyUp = (e: KeyboardEvent) => {
+      if (isIsolatedInput()) return;
+      doubleShiftRef.current.handleKeyUp(e.key, e.code);
+    };
+    const handleWindowBlur = () => {
+      doubleShiftRef.current.reset();
+    };
+    window.addEventListener('keydown', handleWindowKeyDown, true);
+    window.addEventListener('keyup', handleWindowKeyUp, true);
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      doubleShiftRef.current.reset();
+      window.removeEventListener('keydown', handleWindowKeyDown, true);
+      window.removeEventListener('keyup', handleWindowKeyUp, true);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, [isA4Mode]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    doubleShiftRef.current.handleKeyDown(e.key, e.repeat);
     if (typingMode !== 'transliterate') return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
     if (e.key.length !== 1) return;
@@ -385,8 +412,6 @@ export function App() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={handleKeyDown}
-              onKeyUp={(e) => doubleShiftRef.current.handleKeyUp(e.key)}
-              onBlur={() => doubleShiftRef.current.reset()}
               style={{ fontSize: `${fontSize}px` }}
               placeholder={
                 typingMode === 'transliterate'

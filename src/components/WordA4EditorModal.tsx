@@ -47,6 +47,14 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   const [glassTheme, setGlassTheme] = useState<'light' | 'dark'>(pageTheme);
   const [showExtraRow, setShowExtraRow] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const onToggleRef = useRef(onToggleTransliteration);
+  onToggleRef.current = onToggleTransliteration;
+
+  const doubleShiftRef = useRef(
+    createDoubleShiftDetector(() => {
+      onToggleRef.current();
+    })
+  );
 
   useEffect(() => {
     setGlassTheme(pageTheme);
@@ -83,6 +91,28 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleWindowKeyDown = (e: KeyboardEvent) => {
+      doubleShiftRef.current.handleKeyDown(e.key, e.repeat, e.code);
+    };
+    const handleWindowKeyUp = (e: KeyboardEvent) => {
+      doubleShiftRef.current.handleKeyUp(e.key, e.code);
+    };
+    const handleWindowBlur = () => {
+      doubleShiftRef.current.reset();
+    };
+    window.addEventListener('keydown', handleWindowKeyDown, true);
+    window.addEventListener('keyup', handleWindowKeyUp, true);
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      doubleShiftRef.current.reset();
+      window.removeEventListener('keydown', handleWindowKeyDown, true);
+      window.removeEventListener('keyup', handleWindowKeyUp, true);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -140,14 +170,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
     }
   };
 
-  const doubleShiftRef = useRef(
-    createDoubleShiftDetector(() => {
-      onToggleTransliteration();
-    })
-  );
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    doubleShiftRef.current.handleKeyDown(e.key, e.repeat);
     if (!transliterationEnabled) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
     if (e.key.length !== 1) return;
@@ -300,8 +323,6 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             value={text}
             onChange={(e) => onChangeText(e.target.value)}
             onKeyDown={handleKeyDown}
-            onKeyUp={(e) => doubleShiftRef.current.handleKeyUp(e.key)}
-            onBlur={() => doubleShiftRef.current.reset()}
             style={{ fontSize: `${fontSize}px` }}
             placeholder={
               transliterationEnabled
