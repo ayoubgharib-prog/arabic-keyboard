@@ -3,7 +3,7 @@ import { buildZipBlob, ZipFileEntry } from '../utils/zipBuilder';
 const MANIFEST_JSON = `{
   "manifest_version": 3,
   "name": "لوحة المفاتيح العربية — كتابة وتحويل مباشر",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "لوحة مفاتيح عربية بصرية بتصميم زجاجي عصري، أو تحويل مباشر من لوحة المفاتيح الإنجليزية إلى العربية وفق نظام Lexilogos.",
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
@@ -559,6 +559,7 @@ const CONTENT_JS = `(function () {
   function isEditableElement(el) {
     if (!el || el === hostEl || !(el instanceof Element)) return false;
     if (hostEl && hostEl.contains(el)) return false;
+    if (el.closest && el.closest('[data-arabic-kb-native="true"]')) return false;
     if (el.tagName === 'TEXTAREA') return !el.readOnly && !el.disabled;
     if (el.tagName === 'INPUT') {
       const type = (el.type || 'text').toLowerCase();
@@ -573,7 +574,7 @@ const CONTENT_JS = `(function () {
     while (cur && cur !== document && cur !== document.documentElement) {
       if (isEditableElement(cur)) {
         if (cur.isContentEditable) {
-          return cur.closest('[contenteditable="true"], [contenteditable=""]') || cur;
+          return cur.closest('[contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]') || cur;
         }
         return cur;
       }
@@ -1069,8 +1070,23 @@ const CONTENT_JS = `(function () {
     return e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight';
   }
 
+  function isInsideNativeAppEditor() {
+    const active = getDeepActiveElement();
+    return Boolean(active && active.closest && active.closest('[data-arabic-kb-native="true"]'));
+  }
+
   window.addEventListener('keyup', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) {
+      shiftCleanTap = false;
+      lastShiftTapAt = 0;
+      return;
+    }
     if (!isShiftEvent(e)) return;
+    if (isInsideNativeAppEditor()) {
+      shiftCleanTap = false;
+      lastShiftTapAt = 0;
+      return;
+    }
     const now = Date.now();
     const isCleanTap = shiftCleanTap && now - shiftDownAt <= 500;
     shiftCleanTap = false;
@@ -1098,7 +1114,17 @@ const CONTENT_JS = `(function () {
 
   // Physical keyboard transliteration for Mode 2 + Double-Shift tracking
   window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) {
+      shiftCleanTap = false;
+      lastShiftTapAt = 0;
+      return;
+    }
     if (isShiftEvent(e)) {
+      if (isInsideNativeAppEditor()) {
+        shiftCleanTap = false;
+        lastShiftTapAt = 0;
+        return;
+      }
       if (!e.repeat) {
         shiftCleanTap = true;
         shiftDownAt = Date.now();

@@ -93,28 +93,6 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const handleWindowKeyDown = (e: KeyboardEvent) => {
-      doubleShiftRef.current.handleKeyDown(e.key, e.repeat, e.code);
-    };
-    const handleWindowKeyUp = (e: KeyboardEvent) => {
-      doubleShiftRef.current.handleKeyUp(e.key, e.code);
-    };
-    const handleWindowBlur = () => {
-      doubleShiftRef.current.reset();
-    };
-    window.addEventListener('keydown', handleWindowKeyDown, true);
-    window.addEventListener('keyup', handleWindowKeyUp, true);
-    window.addEventListener('blur', handleWindowBlur);
-    return () => {
-      doubleShiftRef.current.reset();
-      window.removeEventListener('keydown', handleWindowKeyDown, true);
-      window.removeEventListener('keyup', handleWindowKeyUp, true);
-      window.removeEventListener('blur', handleWindowBlur);
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
     const el = textareaRef.current;
     if (!el || !isOpen) return;
     el.style.height = 'auto';
@@ -171,6 +149,12 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    doubleShiftRef.current.handleKeyDown(
+      e.key,
+      e.repeat,
+      e.code,
+      e.ctrlKey || e.altKey || e.metaKey
+    );
     if (!transliterationEnabled) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
     if (e.key.length !== 1) return;
@@ -320,9 +304,18 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           <textarea
             ref={textareaRef}
             dir="rtl"
+            data-arabic-kb-native="true"
             value={text}
             onChange={(e) => onChangeText(e.target.value)}
             onKeyDown={handleKeyDown}
+            onKeyUp={(e) =>
+              doubleShiftRef.current.handleKeyUp(
+                e.key,
+                e.code,
+                e.ctrlKey || e.altKey || e.metaKey
+              )
+            }
+            onBlur={() => doubleShiftRef.current.reset()}
             style={{ fontSize: `${fontSize}px` }}
             placeholder={
               transliterationEnabled

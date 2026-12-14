@@ -1,6 +1,6 @@
 /**
  * Creates a Double-Shift detector that triggers only on two clean Shift taps
- * without any other key pressed in between (so uppercase letters like H, K, S never trigger it).
+ * without any other key or modifier (Ctrl/Alt/Meta) pressed in between.
  */
 export function createDoubleShiftDetector(onTrigger: () => void) {
   let shiftCleanTap = false;
@@ -13,7 +13,17 @@ export function createDoubleShiftDetector(onTrigger: () => void) {
   const isShiftKey = (key: string, code?: string) =>
     key === 'Shift' || code === 'ShiftLeft' || code === 'ShiftRight';
 
-  const handleKeyDown = (key: string, repeat: boolean, code?: string) => {
+  const handleKeyDown = (
+    key: string,
+    repeat: boolean,
+    code?: string,
+    hasOtherModifier?: boolean
+  ) => {
+    if (hasOtherModifier) {
+      shiftCleanTap = false;
+      lastTapAt = 0;
+      return;
+    }
     if (isShiftKey(key, code)) {
       if (!repeat) {
         shiftCleanTap = true;
@@ -25,7 +35,12 @@ export function createDoubleShiftDetector(onTrigger: () => void) {
     lastTapAt = 0;
   };
 
-  const handleKeyUp = (key: string, code?: string) => {
+  const handleKeyUp = (key: string, code?: string, hasOtherModifier?: boolean) => {
+    if (hasOtherModifier) {
+      shiftCleanTap = false;
+      lastTapAt = 0;
+      return;
+    }
     if (!isShiftKey(key, code)) return;
     const now = Date.now();
     const isCleanTap = shiftCleanTap && now - shiftDownAt <= MAX_TAP_DURATION_MS;

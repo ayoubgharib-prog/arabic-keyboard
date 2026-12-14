@@ -64,7 +64,12 @@ export const GlassExtensionPreview: React.FC = () => {
   );
 
   const handlePhysicalKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    doubleShiftRef.current.handleKeyDown(e.key, e.repeat, e.code);
+    doubleShiftRef.current.handleKeyDown(
+      e.key,
+      e.repeat,
+      e.code,
+      e.ctrlKey || e.altKey || e.metaKey
+    );
     if (extMode !== 'transliterate') return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
     if (e.key.length !== 1) return;
@@ -216,6 +221,7 @@ export const GlassExtensionPreview: React.FC = () => {
               id="extension-sandbox-input"
               ref={inputRef}
               rows={3}
+              data-arabic-kb-native="true"
               value={sandboxText}
               onChange={(e) => setSandboxText(e.target.value)}
               onFocus={() => {
@@ -225,7 +231,13 @@ export const GlassExtensionPreview: React.FC = () => {
                 if (extMode === 'visual') setShowKeyboard(true);
               }}
               onKeyDown={handlePhysicalKeyDown}
-              onKeyUp={(e) => doubleShiftRef.current.handleKeyUp(e.key, e.code)}
+              onKeyUp={(e) =>
+                doubleShiftRef.current.handleKeyUp(
+                  e.key,
+                  e.code,
+                  e.ctrlKey || e.altKey || e.metaKey
+                )
+              }
               onBlur={() => doubleShiftRef.current.reset()}
               placeholder={
                 extMode === 'transliterate'

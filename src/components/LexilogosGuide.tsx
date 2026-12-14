@@ -129,6 +129,7 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
               id="latin-batch-input"
               dir="ltr"
               rows={3}
+              data-arabic-kb-native="true"
               value={latinSample}
               onChange={(e) => setLatinSample(e.target.value)}
               className="w-full font-mono-code text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-700 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-colors resize-none"
