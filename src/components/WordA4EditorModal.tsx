@@ -8,6 +8,9 @@ import {
 import { createDoubleShiftDetector } from '../utils/doubleShift';
 import { applyLexilogosKey, cleanComposedArabicText } from '../utils/transliteration';
 import {
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
   ExitFullscreenIcon,
   MoonIcon,
   SunIcon,
@@ -219,17 +222,15 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             {transliterationEnabled ? 'العربية (Shift ×2 للإنجليزية)' : 'الإنجليزية (Shift ×2 للعربية)'}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setShowGlassKeyboard((prev) => !prev)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              showGlassKeyboard
-                ? 'bg-slate-900 dark:bg-blue-700 text-white border-slate-900 dark:border-blue-700'
-                : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
-            }`}
-          >
-            {showGlassKeyboard ? 'إخفاء الكيبورد الزجاجي' : 'إظهار الكيبورد الزجاجي'}
-          </button>
+          {!showGlassKeyboard && (
+            <button
+              type="button"
+              onClick={() => setShowGlassKeyboard(true)}
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+            >
+              إظهار الكيبورد الزجاجي
+            </button>
+          )}
 
           {showGlassKeyboard && (
             <button
@@ -302,9 +303,19 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             type="button"
             onClick={onCopy}
             disabled={!cleanText}
-            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-800 text-white hover:bg-blue-900 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+            aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+            className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+              copyStatus === 'copied'
+                ? 'bg-emerald-600 hover:bg-emerald-700'
+                : 'bg-blue-800 hover:bg-blue-900'
+            }`}
           >
-            {copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+            {copyStatus === 'copied' ? (
+              <CheckIcon className="w-4 h-4" />
+            ) : (
+              <CopyIcon className="w-4 h-4" />
+            )}
           </button>
 
           <button
@@ -393,13 +404,15 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowGlassKeyboard(false)}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                title="إغلاق الكيبورد"
+                aria-label="إغلاق الكيبورد"
+                className={`p-1.5 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                   isDarkGlass
                     ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
                     : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
                 }`}
               >
-                إغلاق الكيبورد
+                <CloseIcon className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

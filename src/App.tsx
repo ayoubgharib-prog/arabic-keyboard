@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArabicKeyboardPanel } from './components/ArabicKeyboardPanel';
 import {
+  CheckIcon,
+  CopyIcon,
   ExpandFullscreenIcon,
   MoonIcon,
+  SelectAllIcon,
   SunIcon,
   TrashIcon,
   UndoArrowIcon,
@@ -316,17 +319,29 @@ export function App() {
                   type="button"
                   onClick={handleCopy}
                   disabled={!cleanText}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-800 dark:bg-blue-700 text-white hover:bg-blue-900 dark:hover:bg-blue-600 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+                  aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+                  className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                    copyStatus === 'copied'
+                      ? 'bg-emerald-600 hover:bg-emerald-700'
+                      : 'bg-blue-800 dark:bg-blue-700 hover:bg-blue-900 dark:hover:bg-blue-600'
+                  }`}
                 >
-                  {copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+                  {copyStatus === 'copied' ? (
+                    <CheckIcon className="w-4 h-4" />
+                  ) : (
+                    <CopyIcon className="w-4 h-4" />
+                  )}
                 </button>
                 <button
                   type="button"
                   onClick={handleSelectAll}
                   disabled={!text}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title="تحديد الكل"
+                  aria-label="تحديد الكل"
+                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                 >
-                  تحديد الكل
+                  <SelectAllIcon className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
