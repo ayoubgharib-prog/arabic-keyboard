@@ -1,17 +1,25 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HARAKAT_KEYS, MAIN_LETTER_ROWS, NUMERAL_KEYS, SPECIAL_FORMS_KEYS } from '../data/keyboardLayout';
 import { createDoubleShiftDetector } from '../utils/doubleShift';
 import { applyLexilogosKey } from '../utils/transliteration';
 
 export type ExtensionMode = 'visual' | 'transliterate' | 'disabled';
 
-export const GlassExtensionPreview: React.FC = () => {
+interface GlassExtensionPreviewProps {
+  pageTheme: 'light' | 'dark';
+}
+
+export const GlassExtensionPreview: React.FC<GlassExtensionPreviewProps> = ({ pageTheme }) => {
   const [extMode, setExtMode] = useState<ExtensionMode>('visual');
-  const [glassTheme, setGlassTheme] = useState<'light' | 'dark'>('light');
+  const [glassTheme, setGlassTheme] = useState<'light' | 'dark'>(pageTheme);
   const [showKeyboard, setShowKeyboard] = useState(true);
   const [showExtra, setShowExtra] = useState(false);
   const [sandboxText, setSandboxText] = useState('مرحبا بكم في تجربة لوحة المفاتيح الزجاجية');
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setGlassTheme(pageTheme);
+  }, [pageTheme]);
 
   const isDark = glassTheme === 'dark';
 

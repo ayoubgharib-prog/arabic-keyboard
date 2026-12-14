@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArabicKeyboardPanel } from './components/ArabicKeyboardPanel';
+import {
+  ExpandFullscreenIcon,
+  MoonIcon,
+  SunIcon,
+  TrashIcon,
+  UndoArrowIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from './components/EditorIcons';
 import { GlassExtensionPreview } from './components/GlassExtensionPreview';
 import { LexilogosGuide } from './components/LexilogosGuide';
 import { WordA4EditorModal } from './components/WordA4EditorModal';
@@ -277,30 +286,19 @@ export function App() {
                 </button>
               </div>
 
-              <div className="inline-flex items-center p-1 bg-slate-200/80 dark:bg-slate-800 rounded-lg gap-1">
-                <button
-                  type="button"
-                  onClick={() => setPageTheme('light')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    pageTheme === 'light'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  فاتح
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPageTheme('dark')}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    pageTheme === 'dark'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  مظلم
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+                title={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
+                aria-label={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
+                className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
+              >
+                {pageTheme === 'dark' ? (
+                  <SunIcon className="w-4 h-4" />
+                ) : (
+                  <MoonIcon className="w-4 h-4" />
+                )}
+              </button>
             </div>
           </div>
 
@@ -334,24 +332,30 @@ export function App() {
                   type="button"
                   onClick={handleUndo}
                   disabled={history.length === 0}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title="تراجع"
+                  aria-label="تراجع"
+                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                 >
-                  تراجع
+                  <UndoArrowIcon className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={handleClear}
                   disabled={!text}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title="حذف النص"
+                  aria-label="حذف النص"
+                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                 >
-                  حذف النص
+                  <TrashIcon className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsA4Mode(true)}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title="تكبير · ورقة A4"
+                  aria-label="تكبير · ورقة A4"
+                  className="p-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors shrink-0 cursor-pointer"
                 >
-                  تكبير · ورقة A4
+                  <ExpandFullscreenIcon className="w-4 h-4" />
                 </button>
               </div>
 
@@ -359,19 +363,21 @@ export function App() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setFontSize((s) => Math.max(16, s - 2))}
-                    className="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-                    aria-label="تصغير الخط"
+                    onClick={() => setFontSize((s) => Math.min(34, s + 2))}
+                    title="تكبير الخط"
+                    aria-label="تكبير الخط"
+                    className="p-1.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                   >
-                    تصغير
+                    <ZoomInIcon className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setFontSize((s) => Math.min(34, s + 2))}
-                    className="px-2.5 py-1 text-xs font-medium rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-                    aria-label="تكبير الخط"
+                    onClick={() => setFontSize((s) => Math.max(16, s - 2))}
+                    title="تصغير الخط"
+                    aria-label="تصغير الخط"
+                    className="p-1.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
                   >
-                    تكبير
+                    <ZoomOutIcon className="w-4 h-4" />
                   </button>
                 </div>
 
@@ -425,7 +431,7 @@ export function App() {
         </section>
 
         {/* Glassmorphic Browser Extension Preview & Sandbox */}
-        <GlassExtensionPreview />
+        <GlassExtensionPreview pageTheme={pageTheme} />
 
         {/* Lexilogos Transliteration Reference Guide */}
         <LexilogosGuide

@@ -7,6 +7,15 @@ import {
 } from '../data/keyboardLayout';
 import { createDoubleShiftDetector } from '../utils/doubleShift';
 import { applyLexilogosKey, cleanComposedArabicText } from '../utils/transliteration';
+import {
+  ExitFullscreenIcon,
+  MoonIcon,
+  SunIcon,
+  TrashIcon,
+  UndoArrowIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+} from './EditorIcons';
 
 interface WordA4EditorModalProps {
   isOpen: boolean;
@@ -235,25 +244,35 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           <button
             type="button"
             onClick={onTogglePageTheme}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
+            aria-label={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
+            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
           >
-            {pageTheme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'}
+            {pageTheme === 'dark' ? (
+              <SunIcon className="w-4 h-4" />
+            ) : (
+              <MoonIcon className="w-4 h-4" />
+            )}
           </button>
 
-          <div className="hidden sm:flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onChangeFontSize(-2)}
-              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-            >
-              تصغير
-            </button>
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => onChangeFontSize(2)}
-              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              title="تكبير الخط"
+              aria-label="تكبير الخط"
+              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
             >
-              تكبير
+              <ZoomInIcon className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeFontSize(-2)}
+              title="تصغير الخط"
+              aria-label="تصغير الخط"
+              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+            >
+              <ZoomOutIcon className="w-4 h-4" />
             </button>
           </div>
 
@@ -261,18 +280,22 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             type="button"
             onClick={onUndo}
             disabled={!canUndo}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title="تراجع"
+            aria-label="تراجع"
+            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
           >
-            تراجع
+            <UndoArrowIcon className="w-4 h-4" />
           </button>
 
           <button
             type="button"
             onClick={onClear}
             disabled={!text}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title="مسح الورقة"
+            aria-label="مسح الورقة"
+            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
           >
-            مسح الورقة
+            <TrashIcon className="w-4 h-4" />
           </button>
 
           <button
@@ -287,9 +310,11 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title="الرجوع للمحرر العادي"
+            aria-label="الرجوع للمحرر العادي"
+            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
           >
-            الرجوع للمحرر العادي
+            <ExitFullscreenIcon className="w-4 h-4" />
           </button>
         </div>
       </header>
