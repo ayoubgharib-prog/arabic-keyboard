@@ -1,0 +1,454 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  HARAKAT_KEYS,
+  MAIN_LETTER_ROWS,
+  NUMERAL_KEYS,
+  SPECIAL_FORMS_KEYS,
+} from '../data/keyboardLayout';
+import { createDoubleShiftDetector } from '../utils/doubleShift';
+import { applyLexilogosKey, cleanComposedArabicText } from '../utils/transliteration';
+
+interface WordA4EditorModalProps {
+  isOpen: boolean;
+  text: string;
+  fontSize: number;
+  transliterationEnabled: boolean;
+  canUndo: boolean;
+  pageTheme: 'light' | 'dark';
+  onTogglePageTheme: () => void;
+  onChangeText: (nextText: string, nextCursor?: number) => void;
+  onToggleTransliteration: () => void;
+  onChangeFontSize: (delta: number) => void;
+  onUndo: () => void;
+  onClear: () => void;
+  onCopy: () => void;
+  copyStatus: 'idle' | 'copied';
+  onClose: () => void;
+}
+
+export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
+  isOpen,
+  text,
+  fontSize,
+  transliterationEnabled,
+  canUndo,
+  pageTheme,
+  onTogglePageTheme,
+  onChangeText,
+  onToggleTransliteration,
+  onChangeFontSize,
+  onUndo,
+  onClear,
+  onCopy,
+  copyStatus,
+  onClose,
+}) => {
+  const [showGlassKeyboard, setShowGlassKeyboard] = useState(true);
+  const [glassTheme, setGlassTheme] = useState<'light' | 'dark'>(pageTheme);
+  const [showExtraRow, setShowExtraRow] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setGlassTheme(pageTheme);
+  }, [pageTheme]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    });
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el || !isOpen) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.max(880, el.scrollHeight)}px`;
+  }, [text, fontSize, isOpen]);
+
+  if (!isOpen) return null;
+
+  const isDarkGlass = glassTheme === 'dark';
+  const cleanText = cleanComposedArabicText(text);
+  const charCount = cleanText.length;
+  const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
+
+  const insertAtCursor = (snippet: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      onChangeText(text + snippet);
+      return;
+    }
+    const start = el.selectionStart ?? text.length;
+    const end = el.selectionEnd ?? text.length;
+    const next = text.slice(0, start) + snippet + text.slice(end);
+    onChangeText(next, start + snippet.length);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + snippet.length, start + snippet.length);
+    });
+  };
+
+  const handleBackspace = () => {
+    const el = textareaRef.current;
+    if (!el) {
+      if (text.length > 0) onChangeText(text.slice(0, -1));
+      return;
+    }
+    const start = el.selectionStart ?? text.length;
+    const end = el.selectionEnd ?? text.length;
+    if (start === end && start > 0) {
+      const removeCount = text.slice(start - 2, start) === 'ء\u200C' ? 2 : 1;
+      const next = text.slice(0, start - removeCount) + text.slice(end);
+      onChangeText(next, start - removeCount);
+      requestAnimationFrame(() => {
+        el.focus();
+        el.setSelectionRange(start - removeCount, start - removeCount);
+      });
+    } else if (start !== end) {
+      const next = text.slice(0, start) + text.slice(end);
+      onChangeText(next, start);
+      requestAnimationFrame(() => {
+        el.focus();
+        el.setSelectionRange(start, start);
+      });
+    }
+  };
+
+  const doubleShiftRef = useRef(
+    createDoubleShiftDetector(() => {
+      onToggleTransliteration();
+    })
+  );
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    doubleShiftRef.current.handleKeyDown(e.key, e.repeat);
+    if (!transliterationEnabled) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
+    if (e.key.length !== 1) return;
+
+    e.preventDefault();
+    const el = e.currentTarget;
+    const start = el.selectionStart ?? text.length;
+    const end = el.selectionEnd ?? text.length;
+    const res = applyLexilogosKey(text, start, end, e.key);
+    onChangeText(res.value, res.cursor);
+    requestAnimationFrame(() => {
+      el.setSelectionRange(res.cursor, res.cursor);
+    });
+  };
+
+  const compactSpecialRow = [
+    ...SPECIAL_FORMS_KEYS.slice(0, 8),
+    { id: 'a4_lam_alif', arabic: 'لا', latin: 'la', title: 'لام ألف' },
+    { id: 'a4_comma', arabic: '،', latin: ',', title: 'فاصلة' },
+    { id: 'a4_q', arabic: '؟', latin: '?', title: 'علامة استفهام' },
+  ];
+
+  const compactExtraRow = [...HARAKAT_KEYS.slice(0, 8), ...NUMERAL_KEYS.slice(0, 10)];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex flex-col bg-[#E8ECF2] dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+      role="dialog"
+      aria-modal="true"
+      aria-label="وضع ورقة A4 للكتابة"
+    >
+      {/* Top Document Bar */}
+      <header className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
+            وضع ورقة A4
+          </span>
+          <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+            {wordCount} كلمة · {charCount} حرف
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={onToggleTransliteration}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              transliterationEnabled
+                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {transliterationEnabled ? 'العربية (Shift ×2 للإنجليزية)' : 'الإنجليزية (Shift ×2 للعربية)'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowGlassKeyboard((prev) => !prev)}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              showGlassKeyboard
+                ? 'bg-slate-900 dark:bg-blue-700 text-white border-slate-900 dark:border-blue-700'
+                : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            {showGlassKeyboard ? 'إخفاء الكيبورد الزجاجي' : 'إظهار الكيبورد الزجاجي'}
+          </button>
+
+          {showGlassKeyboard && (
+            <button
+              type="button"
+              onClick={() => setGlassTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isDarkGlass ? 'كيبورد فاتح' : 'كيبورد داكن'}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onTogglePageTheme}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {pageTheme === 'dark' ? 'الوضع الفاتح' : 'الوضع المظلم'}
+          </button>
+
+          <div className="hidden sm:flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onChangeFontSize(-2)}
+              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+            >
+              تصغير
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeFontSize(2)}
+              className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+            >
+              تكبير
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={!canUndo}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            تراجع
+          </button>
+
+          <button
+            type="button"
+            onClick={onClear}
+            disabled={!text}
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-800 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            مسح الورقة
+          </button>
+
+          <button
+            type="button"
+            onClick={onCopy}
+            disabled={!cleanText}
+            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-800 text-white hover:bg-blue-900 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            الرجوع للمحرر العادي
+          </button>
+        </div>
+      </header>
+
+      {/* Word-like A4 Sheet Scroll Workspace with minimal negative edge margins */}
+      <div
+        className={`flex-1 overflow-y-auto px-2 sm:px-4 pt-2 sm:pt-3 ${
+          showGlassKeyboard ? 'pb-[300px]' : 'pb-6'
+        }`}
+      >
+        <div className="mx-auto w-full max-w-[1040px] min-h-[1123px] bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-800 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_44px_-12px_rgba(0,0,0,0.5)] rounded-sm px-4 sm:px-8 py-5 sm:py-7 transition-colors">
+          <textarea
+            ref={textareaRef}
+            dir="rtl"
+            value={text}
+            onChange={(e) => onChangeText(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onKeyUp={(e) => doubleShiftRef.current.handleKeyUp(e.key)}
+            onBlur={() => doubleShiftRef.current.reset()}
+            style={{ fontSize: `${fontSize}px` }}
+            placeholder={
+              transliterationEnabled
+                ? 'اكتب هنا مباشرة باستخدام لوحة المفاتيح الإنجليزية أو اللوحة البصرية — اضغط Shift مرتين للتبديل للإنجليزية...'
+                : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى العربية...'
+            }
+            className="w-full min-h-[960px] bg-transparent text-slate-900 dark:text-slate-100 leading-[1.85] outline-none resize-none placeholder:text-slate-300 dark:placeholder:text-slate-600 placeholder:text-base"
+          />
+        </div>
+      </div>
+
+      {/* Floating Glassmorphic Visual Keyboard (matches extension design) */}
+      {showGlassKeyboard && (
+        <div
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] w-[min(880px,calc(100vw-24px))] rounded-2xl p-3 sm:p-4 transition-all duration-150"
+          style={{
+            backdropFilter: 'blur(26px) saturate(185%)',
+            WebkitBackdropFilter: 'blur(26px) saturate(185%)',
+            background: isDarkGlass ? 'rgba(15, 23, 42, 0.78)' : 'rgba(248, 250, 252, 0.76)',
+            border: isDarkGlass
+              ? '1px solid rgba(255, 255, 255, 0.16)'
+              : '1px solid rgba(255, 255, 255, 0.85)',
+            boxShadow: isDarkGlass
+              ? '0 24px 60px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16)'
+              : '0 24px 60px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+          }}
+        >
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b ${
+              isDarkGlass ? 'border-white/10 text-slate-200' : 'border-slate-900/10 text-slate-800'
+            }`}
+          >
+            <span className="text-xs font-semibold">لوحة المفاتيح الزجاجية</span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setShowExtraRow((prev) => !prev)}
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  showExtraRow
+                    ? 'bg-blue-700 text-white border-transparent'
+                    : isDarkGlass
+                    ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
+                    : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
+                }`}
+              >
+                التشكيل والأرقام
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setShowGlassKeyboard(false)}
+                className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isDarkGlass
+                    ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
+                    : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
+                }`}
+              >
+                إغلاق الكيبورد
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            {[...MAIN_LETTER_ROWS, compactSpecialRow, ...(showExtraRow ? [compactExtraRow] : [])].map(
+              (row, rIdx) => (
+                <div key={rIdx} className="flex flex-wrap justify-center gap-1.5">
+                  {row.map((keyDef) => {
+                    const glyph = keyDef.isDiacritic ? `\u25CC${keyDef.arabic}` : keyDef.arabic;
+                    return (
+                      <button
+                        key={keyDef.id}
+                        type="button"
+                        title={keyDef.title}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => insertAtCursor(keyDef.arabic)}
+                        className={`min-w-[40px] h-[44px] px-1.5 rounded-lg flex flex-col items-center justify-center transition-all duration-100 active:translate-y-px cursor-pointer ${
+                          isDarkGlass
+                            ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-slate-100 shadow-[0_2px_6px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : 'bg-white/75 hover:bg-white border border-white/90 text-slate-900 shadow-[0_2px_6px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                        }`}
+                      >
+                        {keyDef.latin && (
+                          <span
+                            dir="ltr"
+                            className={`font-mono-code text-[9px] leading-none mb-0.5 ${
+                              isDarkGlass ? 'text-slate-400' : 'text-slate-500'
+                            }`}
+                          >
+                            {keyDef.latin}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[17px] leading-none font-semibold ${
+                            isDarkGlass ? 'text-white' : 'text-rose-900'
+                          }`}
+                        >
+                          {glyph}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            )}
+
+            <div className="flex items-center justify-center gap-2 pt-1.5">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => insertAtCursor('\n')}
+                className={`h-9 px-4 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  isDarkGlass
+                    ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-slate-100'
+                    : 'bg-white/75 hover:bg-white border border-white/90 text-slate-800'
+                }`}
+              >
+                سطر جديد
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => insertAtCursor(' ')}
+                className={`h-9 flex-1 max-w-[280px] rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                  isDarkGlass
+                    ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-slate-100'
+                    : 'bg-white/75 hover:bg-white border border-white/90 text-slate-800'
+                }`}
+              >
+                مسافة
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleBackspace}
+                className={`h-9 px-4 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  isDarkGlass
+                    ? 'bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/25 text-rose-100'
+                    : 'bg-rose-50/80 hover:bg-rose-100 border border-rose-200 text-rose-900'
+                }`}
+              >
+                مسح
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
