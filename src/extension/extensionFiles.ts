@@ -2,8 +2,8 @@ import { buildZipBlob, ZipFileEntry } from '../utils/zipBuilder';
 
 const MANIFEST_JSON = `{
   "manifest_version": 3,
-  "name": "لوحة المفاتيح العربية — كتابة وتحويل مباشر",
-  "version": "1.3.0",
+  "name": "ArabiType — لوحة المفاتيح العربية",
+  "version": "1.3.1",
   "description": "لوحة مفاتيح عربية بصرية بتصميم زجاجي عصري، أو تحويل مباشر من لوحة المفاتيح الإنجليزية إلى العربية وفق نظام Lexilogos.",
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
@@ -12,7 +12,7 @@ const MANIFEST_JSON = `{
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "لوحة المفاتيح العربية"
+    "default_title": "ArabiType — لوحة المفاتيح العربية"
   },
   "content_scripts": [
     {
@@ -182,13 +182,17 @@ const POPUP_HTML = `<!doctype html>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>لوحة المفاتيح العربية</title>
+    <title>ArabiType — لوحة المفاتيح العربية</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main class="popup">
       <header class="header">
-        <h1 class="title">لوحة المفاتيح العربية</h1>
+        <div class="brand-row">
+          <h1 class="brand-logo" dir="ltr">ArabiType</h1>
+          <span class="brand-sep" aria-hidden="true"></span>
+          <span class="title">لوحة المفاتيح العربية</span>
+        </div>
         <p class="subtitle">اختر طريقة الكتابة في جميع صفحات الويب</p>
       </header>
 
@@ -257,11 +261,35 @@ body {
   border-bottom: 1px solid #e2e8f0;
 }
 
-.title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 4px;
+}
+
+.brand-logo {
+  font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 48%, #be123c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-sep {
+  width: 1px;
+  height: 14px;
+  background: #cbd5e1;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
 }
 
 .subtitle {
@@ -763,10 +791,34 @@ const CONTENT_JS = `(function () {
         border-bottom: 1px solid \${isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(15, 23, 42, 0.08)'};
         cursor: \${isExpanded ? 'default' : 'grab'};
       }
+      .kb-brand-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .kb-brand {
+        font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        background: \${isDark
+          ? 'linear-gradient(135deg, #60a5fa 0%, #818cf8 48%, #fb7185 100%)'
+          : 'linear-gradient(135deg, #1d4ed8 0%, #4f46e5 48%, #be123c 100%)'};
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        user-select: none;
+      }
+      .kb-brand-sep {
+        width: 1px;
+        height: 13px;
+        background: \${isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.15)'};
+      }
       .kb-title {
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 600;
-        opacity: 0.9;
+        opacity: 0.85;
       }
       .kb-actions {
         display: flex;
@@ -914,7 +966,11 @@ const CONTENT_JS = `(function () {
       \${styleTag}
       <div class="kb-shell">
         <div class="kb-bar" id="kb-drag-bar">
-          <span class="kb-title">لوحة المفاتيح العربية</span>
+          <div class="kb-brand-wrap">
+            <span class="kb-brand" dir="ltr">ArabiType</span>
+            <span class="kb-brand-sep" aria-hidden="true"></span>
+            <span class="kb-title">لوحة المفاتيح العربية</span>
+          </div>
           <div class="kb-actions">
             <button type="button" class="kb-pill-btn \${showExtraRow ? 'active' : ''}" id="kb-toggle-harakat">التشكيل والأرقام</button>
             <button type="button" class="kb-pill-btn" id="kb-switch-translit">تفعيل التحويل المباشر</button>

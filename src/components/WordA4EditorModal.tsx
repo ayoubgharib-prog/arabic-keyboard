@@ -203,7 +203,14 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
     >
       {/* Top Document Bar */}
       <header className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <span
+            dir="ltr"
+            className="font-brand brand-gradient text-lg sm:text-xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none"
+          >
+            ArabiType
+          </span>
+          <span className="h-4 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
           <span className="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
             وضع ورقة A4
           </span>
@@ -391,7 +398,27 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
               isDarkGlass ? 'border-white/10 text-slate-200' : 'border-slate-900/10 text-slate-800'
             }`}
           >
-            <span className="text-xs font-semibold">لوحة المفاتيح الزجاجية</span>
+            <div className="flex items-center gap-2">
+              <span
+                dir="ltr"
+                className="font-brand text-sm font-extrabold tracking-tight whitespace-nowrap select-none"
+                style={{
+                  background: isDarkGlass
+                    ? 'linear-gradient(135deg, #60a5fa 0%, #818cf8 48%, #fb7185 100%)'
+                    : 'linear-gradient(135deg, #1d4ed8 0%, #4f46e5 48%, #be123c 100%)',
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                }}
+              >
+                ArabiType
+              </span>
+              <span
+                className={`h-3.5 w-px ${isDarkGlass ? 'bg-white/15' : 'bg-slate-900/15'}`}
+                aria-hidden="true"
+              />
+              <span className="text-xs font-semibold">لوحة المفاتيح الزجاجية</span>
+            </div>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"

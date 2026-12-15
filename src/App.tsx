@@ -12,7 +12,6 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from './components/EditorIcons';
-import { GlassExtensionPreview } from './components/GlassExtensionPreview';
 import { LexilogosGuide } from './components/LexilogosGuide';
 import { WordA4EditorModal } from './components/WordA4EditorModal';
 import { downloadExtensionZip } from './extension/extensionFiles';
@@ -189,7 +188,7 @@ export function App() {
   const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col app-gradient-bg text-slate-900 dark:text-slate-100 transition-colors">
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-3 sm:px-6">
         {/* Main Editor & Virtual Keyboard Workspace (Unified Page Bar + Editor + Keyboard fit together above the fold) */}
         <section id="workspace" className="pt-3 pb-6 sm:pt-4 sm:pb-8">
@@ -400,9 +399,6 @@ export function App() {
           />
         </section>
 
-        {/* Glassmorphic Browser Extension Preview & Sandbox */}
-        <GlassExtensionPreview pageTheme={pageTheme} />
-
         {/* Lexilogos Transliteration Reference Guide */}
         <LexilogosGuide
           onSendToEditor={(converted) => {
@@ -491,9 +487,9 @@ export function App() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm py-6">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <span>لوحة المفاتيح العربية · نظام التحويل المتوافق مع Lexilogos</span>
+          <span>ArabiType · نظام التحويل المتوافق مع Lexilogos</span>
           <span>نسخ النص [Ctrl + C] · لصق [Ctrl + V]</span>
         </div>
       </footer>
