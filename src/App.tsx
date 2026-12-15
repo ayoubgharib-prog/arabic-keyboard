@@ -190,192 +190,92 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7F9] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-colors">
-      {/* Top Bar: strict 3-zone contract */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          <a
-            href="#workspace"
-            className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0"
-          >
-            لوحة العربية
-          </a>
-
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400">
-            <a
-              href="#workspace"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              المحرر والكيبورد
-            </a>
-            <a
-              href="#extension-preview"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              معاينة الإضافة
-            </a>
-            <a
-              href="#shortcuts-guide"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              دليل الاختصارات
-            </a>
-            <a
-              href="#install-extension"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0"
-            >
-              تثبيت الإضافة
-            </a>
-          </nav>
-
-          <div className="shrink-0">
-            <button
-              type="button"
-              onClick={handleDownloadExtension}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-800 dark:bg-blue-700 rounded-lg hover:bg-blue-900 dark:hover:bg-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              تحميل الإضافة
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6">
-        {/* Main Editor & Virtual Keyboard Workspace */}
-        <section id="workspace" className="py-8 sm:py-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-                لوحة المفاتيح العربية الذكية
-              </h1>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-                اكتب بالعربية مباشرة عبر الأزرار البصرية أو باستخدام لوحة مفاتيحك الإنجليزية، مع إمكانية تحميل إضافة المتصفح لاستخدام اللوحة الزجاجية أو التحويل التلقائي في أي موقع.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-              <div className="inline-flex items-center p-1 bg-slate-200/80 dark:bg-slate-800 rounded-lg gap-1">
-                <button
-                  type="button"
-                  onClick={() => setTypingMode('transliterate')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    typingMode === 'transliterate'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  تحويل الحروف الإنجليزية
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTypingMode('visual_only')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    typingMode === 'visual_only'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  الكتابة بالماوس فقط
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTypingMode('disabled')}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    typingMode === 'disabled'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                  }`}
-                >
-                  تعطيل التحويل
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-                title={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
-                aria-label={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
-                className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
-              >
-                {pageTheme === 'dark' ? (
-                  <SunIcon className="w-4 h-4" />
-                ) : (
-                  <MoonIcon className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-3 sm:px-6">
+        {/* Main Editor & Virtual Keyboard Workspace (Unified Page Bar + Editor + Keyboard fit together above the fold) */}
+        <section id="workspace" className="pt-3 pb-6 sm:pt-4 sm:pb-8">
           {downloadMessage && (
-            <div className="mb-5 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-sm text-blue-900 dark:text-blue-200">
+            <div className="mb-3 px-4 py-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs sm:text-sm text-blue-900 dark:text-blue-200">
               {downloadMessage}
             </div>
           )}
 
-          {/* Text Display & Editing Area */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-5 transition-colors">
-            <div className="px-4 sm:px-5 py-3 bg-slate-50/70 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  disabled={!cleanText}
-                  title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
-                  aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
-                  className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
-                    copyStatus === 'copied'
-                      ? 'bg-emerald-600 hover:bg-emerald-700'
-                      : 'bg-blue-800 dark:bg-blue-700 hover:bg-blue-900 dark:hover:bg-blue-600'
-                  }`}
+          {/* Unified Page Top Bar & Text Display Area */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-3 transition-colors shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <header className="px-3 sm:px-5 py-2.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <a
+                  href="#workspace"
+                  dir="ltr"
+                  className="font-brand brand-gradient text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
                 >
-                  {copyStatus === 'copied' ? (
-                    <CheckIcon className="w-4 h-4" />
-                  ) : (
-                    <CopyIcon className="w-4 h-4" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSelectAll}
-                  disabled={!text}
-                  title="تحديد الكل"
-                  aria-label="تحديد الكل"
-                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
-                >
-                  <SelectAllIcon className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleUndo}
-                  disabled={history.length === 0}
-                  title="تراجع"
-                  aria-label="تراجع"
-                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
-                >
-                  <UndoArrowIcon className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  disabled={!text}
-                  title="حذف النص"
-                  aria-label="حذف النص"
-                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
-                >
-                  <TrashIcon className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsA4Mode(true)}
-                  title="تكبير · ورقة A4"
-                  aria-label="تكبير · ورقة A4"
-                  className="p-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors shrink-0 cursor-pointer"
-                >
-                  <ExpandFullscreenIcon className="w-4 h-4" />
-                </button>
+                  ArabiType
+                </a>
+
+                <span className="h-5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true" />
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    disabled={!cleanText}
+                    title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+                    aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+                    className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                      copyStatus === 'copied'
+                        ? 'bg-emerald-600 hover:bg-emerald-700'
+                        : 'bg-blue-800 dark:bg-blue-700 hover:bg-blue-900 dark:hover:bg-blue-600'
+                    }`}
+                  >
+                    {copyStatus === 'copied' ? (
+                      <CheckIcon className="w-4 h-4" />
+                    ) : (
+                      <CopyIcon className="w-4 h-4" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSelectAll}
+                    disabled={!text}
+                    title="تحديد الكل"
+                    aria-label="تحديد الكل"
+                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+                  >
+                    <SelectAllIcon className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    disabled={history.length === 0}
+                    title="تراجع"
+                    aria-label="تراجع"
+                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+                  >
+                    <UndoArrowIcon className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    disabled={!text}
+                    title="حذف النص"
+                    aria-label="حذف النص"
+                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+                  >
+                    <TrashIcon className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsA4Mode(true)}
+                    title="تكبير · ورقة A4"
+                    aria-label="تكبير · ورقة A4"
+                    className="p-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors shrink-0 cursor-pointer"
+                  >
+                    <ExpandFullscreenIcon className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setFontSize((s) => Math.min(34, s + 2))}
@@ -396,18 +296,40 @@ export function App() {
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
                   <span>{wordCount} كلمة</span>
                   <span aria-hidden="true">·</span>
                   <span>{charCount} حرف</span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+                  title={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
+                  aria-label={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
+                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
+                >
+                  {pageTheme === 'dark' ? (
+                    <SunIcon className="w-4 h-4" />
+                  ) : (
+                    <MoonIcon className="w-4 h-4" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadExtension}
+                  className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-800 dark:bg-blue-700 rounded-lg hover:bg-blue-900 dark:hover:bg-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  تحميل الإضافة
+                </button>
               </div>
-            </div>
+            </header>
 
             <textarea
               ref={textareaRef}
               dir="rtl"
-              rows={5}
+              rows={3}
               data-arabic-kb-native="true"
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -426,13 +348,46 @@ export function App() {
                   ? 'ابدأ الكتابة بحروف لوحة المفاتيح الإنجليزية (مثل: alslam gleykm) أو اضغط على الحروف أدناه — واضغط Shift مرتين للتبديل للإنجليزية...'
                   : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى التحويل العربي...'
               }
-              className="w-full px-5 py-4 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed outline-none resize-y min-h-[140px] placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:text-base"
+              className="w-full px-4 sm:px-5 py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed outline-none resize-y min-h-[92px] placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:text-sm sm:placeholder:text-base"
             />
-            <div className="px-5 py-2 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span>
-                الوضع الحالي: {typingMode === 'transliterate' ? 'العربية (تحويل تلقائي)' : typingMode === 'visual_only' ? 'الكتابة بالماوس فقط' : 'الإنجليزية (كتابة عادية)'}
-              </span>
-              <span>اضغط Shift مرتين بسرعة للتبديل بين العربية والإنجليزية</span>
+
+            <div className="px-3 sm:px-5 py-1.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <div className="inline-flex items-center p-0.5 bg-slate-200/75 dark:bg-slate-800 rounded-lg gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setTypingMode('transliterate')}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    typingMode === 'transliterate'
+                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  تحويل الإنجليزية
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTypingMode('visual_only')}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    typingMode === 'visual_only'
+                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  الماوس فقط
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTypingMode('disabled')}
+                  className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    typingMode === 'disabled'
+                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  تعطيل التحويل
+                </button>
+              </div>
+              <span className="text-[11px]">اضغط Shift مرتين للتبديل بين العربية والإنجليزية</span>
             </div>
           </div>
 

@@ -11,6 +11,8 @@ import {
   CheckIcon,
   CloseIcon,
   CopyIcon,
+  DiagonalCollapseIcon,
+  DiagonalExpandIcon,
   ExitFullscreenIcon,
   MoonIcon,
   SunIcon,
@@ -56,6 +58,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   onClose,
 }) => {
   const [showGlassKeyboard, setShowGlassKeyboard] = useState(true);
+  const [isKeyboardExpanded, setIsKeyboardExpanded] = useState(false);
   const [glassTheme, setGlassTheme] = useState<'light' | 'dark'>(pageTheme);
   const [showExtraRow, setShowExtraRow] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -333,7 +336,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
       {/* Word-like A4 Sheet Scroll Workspace with minimal negative edge margins */}
       <div
         className={`flex-1 overflow-y-auto px-2 sm:px-4 pt-2 sm:pt-3 ${
-          showGlassKeyboard ? 'pb-[300px]' : 'pb-6'
+          showGlassKeyboard ? (isKeyboardExpanded ? 'pb-[390px]' : 'pb-[300px]') : 'pb-6'
         }`}
       >
         <div className="mx-auto w-full max-w-[1040px] min-h-[1123px] bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-800 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_44px_-12px_rgba(0,0,0,0.5)] rounded-sm px-4 sm:px-8 py-5 sm:py-7 transition-colors">
@@ -363,10 +366,14 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
         </div>
       </div>
 
-      {/* Floating Glassmorphic Visual Keyboard (matches extension design) */}
+      {/* Floating / Full-Width Docked Glassmorphic Visual Keyboard */}
       {showGlassKeyboard && (
         <div
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] w-[min(880px,calc(100vw-24px))] rounded-2xl p-3 sm:p-4 transition-all duration-150"
+          className={`fixed z-[60] transition-all duration-150 ${
+            isKeyboardExpanded
+              ? 'bottom-0 left-0 right-0 w-full rounded-t-2xl rounded-b-none px-4 sm:px-6 py-4'
+              : 'bottom-4 left-1/2 -translate-x-1/2 w-[min(880px,calc(100vw-24px))] rounded-2xl p-3 sm:p-4'
+          }`}
           style={{
             backdropFilter: 'blur(26px) saturate(185%)',
             WebkitBackdropFilter: 'blur(26px) saturate(185%)',
@@ -403,6 +410,24 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setIsKeyboardExpanded((prev) => !prev)}
+                title={isKeyboardExpanded ? 'تصغير لوحة المفاتيح' : 'تكبير لوحة المفاتيح لملء الشاشة'}
+                aria-label={isKeyboardExpanded ? 'تصغير لوحة المفاتيح' : 'تكبير لوحة المفاتيح لملء الشاشة'}
+                className={`p-1.5 rounded-lg border transition-colors shrink-0 cursor-pointer ${
+                  isDarkGlass
+                    ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
+                    : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
+                }`}
+              >
+                {isKeyboardExpanded ? (
+                  <DiagonalCollapseIcon className="w-3.5 h-3.5" />
+                ) : (
+                  <DiagonalExpandIcon className="w-3.5 h-3.5" />
+                )}
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowGlassKeyboard(false)}
                 title="إغلاق الكيبورد"
                 aria-label="إغلاق الكيبورد"
@@ -430,7 +455,9 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                         title={keyDef.title}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => insertAtCursor(keyDef.arabic)}
-                        className={`min-w-[40px] h-[44px] px-1.5 rounded-lg flex flex-col items-center justify-center transition-all duration-100 active:translate-y-px cursor-pointer ${
+                        className={`${
+                          isKeyboardExpanded ? 'flex-1 min-w-[44px] h-[52px]' : 'min-w-[40px] h-[44px]'
+                        } px-1.5 rounded-lg flex flex-col items-center justify-center transition-all duration-100 active:translate-y-px cursor-pointer ${
                           isDarkGlass
                             ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-slate-100 shadow-[0_2px_6px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.12)]'
                             : 'bg-white/75 hover:bg-white border border-white/90 text-slate-900 shadow-[0_2px_6px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
@@ -447,7 +474,9 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                           </span>
                         )}
                         <span
-                          className={`text-[17px] leading-none font-semibold ${
+                          className={`${
+                            isKeyboardExpanded ? 'text-[19px]' : 'text-[17px]'
+                          } leading-none font-semibold ${
                             isDarkGlass ? 'text-white' : 'text-rose-900'
                           }`}
                         >

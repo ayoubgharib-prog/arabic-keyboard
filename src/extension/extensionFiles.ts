@@ -3,7 +3,7 @@ import { buildZipBlob, ZipFileEntry } from '../utils/zipBuilder';
 const MANIFEST_JSON = `{
   "manifest_version": 3,
   "name": "لوحة المفاتيح العربية — كتابة وتحويل مباشر",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "لوحة مفاتيح عربية بصرية بتصميم زجاجي عصري، أو تحويل مباشر من لوحة المفاتيح الإنجليزية إلى العربية وفق نظام Lexilogos.",
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
@@ -554,6 +554,7 @@ const CONTENT_JS = `(function () {
   let shadowRoot = null;
   let showExtraRow = false;
   let keyboardVisible = false;
+  let isExpanded = false;
   let dragOffset = { x: 0, y: 0 };
 
   function isEditableElement(el) {
@@ -707,6 +708,28 @@ const CONTENT_JS = `(function () {
     }
 
     hostEl.style.display = 'block';
+    if (isExpanded) {
+      hostEl.style.left = '0';
+      hostEl.style.right = '0';
+      hostEl.style.bottom = '0';
+      hostEl.style.top = 'auto';
+      hostEl.style.width = '100vw';
+      hostEl.style.transform = 'none';
+    } else if (hostEl.style.width === '100vw' || (!hostEl.style.top && !hostEl.style.left)) {
+      hostEl.style.left = '50%';
+      hostEl.style.right = 'auto';
+      hostEl.style.bottom = '18px';
+      hostEl.style.top = 'auto';
+      hostEl.style.width = 'auto';
+      hostEl.style.transform = 'translateX(-50%)';
+    } else if (hostEl.style.left === '0px' && hostEl.style.right === '0px') {
+      hostEl.style.left = '50%';
+      hostEl.style.right = 'auto';
+      hostEl.style.bottom = '18px';
+      hostEl.style.top = 'auto';
+      hostEl.style.width = 'auto';
+      hostEl.style.transform = 'translateX(-50%)';
+    }
     const isDark = state.theme === 'dark';
 
     const style = \`
@@ -714,13 +737,15 @@ const CONTENT_JS = `(function () {
       .kb-shell {
         direction: rtl;
         font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-        width: min(860px, calc(100vw - 24px));
-        padding: 12px 14px 14px;
-        border-radius: 20px;
+        width: \${isExpanded ? '100vw' : 'min(860px, calc(100vw - 24px))'};
+        max-width: \${isExpanded ? '100vw' : '860px'};
+        padding: \${isExpanded ? '14px 20px 18px' : '12px 14px 14px'};
+        border-radius: \${isExpanded ? '18px 18px 0 0' : '20px'};
         backdrop-filter: blur(26px) saturate(185%);
         -webkit-backdrop-filter: blur(26px) saturate(185%);
         background: \${isDark ? 'rgba(15, 23, 42, 0.78)' : 'rgba(248, 250, 252, 0.76)'};
         border: 1px solid \${isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.78)'};
+        \${isExpanded ? 'border-left: none; border-right: none; border-bottom: none;' : ''}
         box-shadow: \${isDark
           ? '0 24px 60px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.18)'
           : '0 24px 60px -12px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9)'};
@@ -736,7 +761,7 @@ const CONTENT_JS = `(function () {
         padding-bottom: 10px;
         margin-bottom: 8px;
         border-bottom: 1px solid \${isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(15, 23, 42, 0.08)'};
-        cursor: grab;
+        cursor: \${isExpanded ? 'default' : 'grab'};
       }
       .kb-title {
         font-size: 12.5px;
@@ -769,6 +794,23 @@ const CONTENT_JS = `(function () {
         color: #ffffff;
         border-color: transparent;
       }
+      .kb-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border-radius: 8px;
+        border: 1px solid \${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 23, 42, 0.12)'};
+        background: \${isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.68)'};
+        color: inherit;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+      }
+      .kb-icon-btn:hover {
+        background: \${isDark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.94)'};
+      }
       .kb-rows {
         display: flex;
         flex-direction: column;
@@ -781,8 +823,9 @@ const CONTENT_JS = `(function () {
         flex-wrap: wrap;
       }
       .kb-key {
+        \${isExpanded ? 'flex: 1 1 0%;' : ''}
         min-width: 44px;
-        height: 46px;
+        height: \${isExpanded ? '54px' : '46px'};
         padding: 3px 6px;
         border-radius: 10px;
         border: 1px solid \${isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.8)'};
@@ -862,6 +905,11 @@ const CONTENT_JS = `(function () {
       styleTag = \`<style>\${style}</style>\`;
     }
 
+    const expandIconSvg = isExpanded
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+    const closeIconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>';
+
     shadowRoot.innerHTML = \`
       \${styleTag}
       <div class="kb-shell">
@@ -871,7 +919,8 @@ const CONTENT_JS = `(function () {
             <button type="button" class="kb-pill-btn \${showExtraRow ? 'active' : ''}" id="kb-toggle-harakat">التشكيل والأرقام</button>
             <button type="button" class="kb-pill-btn" id="kb-switch-translit">تفعيل التحويل المباشر</button>
             <button type="button" class="kb-pill-btn" id="kb-toggle-theme">\${isDark ? 'زجاجي فاتح' : 'زجاجي داكن'}</button>
-            <button type="button" class="kb-pill-btn" id="kb-close">إخفاء</button>
+            <button type="button" class="kb-icon-btn" id="kb-toggle-expand" title="\${isExpanded ? 'تصغير لوحة المفاتيح' : 'تكبير لوحة المفاتيح لملء الشاشة'}" aria-label="\${isExpanded ? 'تصغير لوحة المفاتيح' : 'تكبير لوحة المفاتيح لملء الشاشة'}">\${expandIconSvg}</button>
+            <button type="button" class="kb-icon-btn" id="kb-close" title="إخفاء" aria-label="إخفاء">\${closeIconSvg}</button>
           </div>
         </div>
         <div class="kb-rows">
@@ -920,6 +969,18 @@ const CONTENT_JS = `(function () {
       chrome.storage.local.set({ mode: 'transliterate' });
       renderKeyboard();
     });
+    shadowRoot.getElementById('kb-toggle-expand').addEventListener('click', () => {
+      isExpanded = !isExpanded;
+      if (!isExpanded) {
+        hostEl.style.left = '50%';
+        hostEl.style.right = 'auto';
+        hostEl.style.bottom = '18px';
+        hostEl.style.top = 'auto';
+        hostEl.style.width = 'auto';
+        hostEl.style.transform = 'translateX(-50%)';
+      }
+      renderKeyboard();
+    });
     shadowRoot.getElementById('kb-close').addEventListener('click', () => {
       keyboardVisible = false;
       renderKeyboard();
@@ -927,7 +988,7 @@ const CONTENT_JS = `(function () {
 
     const dragBar = shadowRoot.getElementById('kb-drag-bar');
     dragBar.addEventListener('mousedown', (e) => {
-      if (e.target.closest('button')) return;
+      if (isExpanded || e.target.closest('button')) return;
       e.preventDefault();
       const rect = hostEl.getBoundingClientRect();
       hostEl.style.transform = 'none';

@@ -77,6 +77,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.font-brand {
+  font-family: "Outfit", var(--font-sans);
+  letter-spacing: -0.03em;
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 48%, #be123c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .brand-gradient {
+  background: linear-gradient(135deg, #60a5fa 0%, #818cf8 48%, #fb7185 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
