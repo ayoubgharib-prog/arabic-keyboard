@@ -6,6 +6,7 @@ import {
   ExpandFullscreenIcon,
   GoogleSearchIcon,
   MoonIcon,
+  SaveNoteIcon,
   SelectAllIcon,
   SunIcon,
   TrashIcon,
@@ -14,9 +15,20 @@ import {
   ZoomOutIcon,
 } from './components/EditorIcons';
 import { LexilogosGuide } from './components/LexilogosGuide';
+import { SaveNoteDialog } from './components/SaveNoteDialog';
+import { StickyNotesSection } from './components/StickyNotesSection';
 import { WordA4EditorModal } from './components/WordA4EditorModal';
 import { downloadExtensionZip } from './extension/extensionFiles';
 import { createDoubleShiftDetector } from './utils/doubleShift';
+import {
+  ArabicNote,
+  commitUntitledSequenceIfMatched,
+  createNoteId,
+  getNextUntitledTitle,
+  loadSavedNotes,
+  NoteColor,
+  persistSavedNotes,
+} from './utils/notesStorage';
 import { applyLexilogosKey, cleanComposedArabicText } from './utils/transliteration';
 
 type WorkspaceTypingMode = 'transliterate' | 'visual_only' | 'disabled';
@@ -48,8 +60,23 @@ export function App() {
   const [typingMode, setTypingMode] = useState<WorkspaceTypingMode>('transliterate');
   const [fontSize, setFontSize] = useState<number>(22);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saved'>('idle');
   const [downloadMessage, setDownloadMessage] = useState<string>('');
   const [isA4Mode, setIsA4Mode] = useState<boolean>(false);
+  const [notes, setNotes] = useState<ArabicNote[]>(() => loadSavedNotes());
+  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+  const [noteDialog, setNoteDialog] = useState<{
+    isOpen: boolean;
+    mode: 'create' | 'rename';
+    noteId?: string;
+    suggestedTitle: string;
+    initialColor: NoteColor;
+  }>({
+    isOpen: false,
+    mode: 'create',
+    suggestedTitle: '',
+    initialColor: 'amber',
+  });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -69,6 +96,10 @@ export function App() {
       // Ignore storage quota issues
     }
   }, [text]);
+
+  useEffect(() => {
+    persistSavedNotes(notes);
+  }, [notes]);
 
   const updateTextWithHistory = (nextText: string, nextCursor?: number) => {
     setHistory((prev) => [...prev.slice(-29), text]);
@@ -184,6 +215,98 @@ export function App() {
     setTimeout(() => setDownloadMessage(''), 5000);
   };
 
+  const activeNote = notes.find((n) => n.id === activeNoteId) || null;
+
+  const triggerSavedFeedback = () => {
+    setSaveStatus('saved');
+    setTimeout(() => setSaveStatus('idle'), 2000);
+  };
+
+  const handleRequestSaveNote = () => {
+    if (activeNote) {
+      const now = new Date().toISOString();
+      setNotes((prev) =>
+        prev.map((n) => (n.id === activeNote.id ? { ...n, content: text, updatedAt: now } : n))
+      );
+      triggerSavedFeedback();
+      return;
+    }
+
+    setNoteDialog({
+      isOpen: true,
+      mode: 'create',
+      suggestedTitle: getNextUntitledTitle(notes),
+      initialColor: 'amber',
+    });
+  };
+
+  const handleSaveAsNewNote = () => {
+    setNoteDialog({
+      isOpen: true,
+      mode: 'create',
+      suggestedTitle: getNextUntitledTitle(notes),
+      initialColor: activeNote?.color || 'amber',
+    });
+  };
+
+  const handleConfirmNoteDialog = (title: string, color: NoteColor) => {
+    const now = new Date().toISOString();
+    if (noteDialog.mode === 'create') {
+      commitUntitledSequenceIfMatched(title);
+      const newNote: ArabicNote = {
+        id: createNoteId(),
+        title,
+        content: text,
+        color,
+        createdAt: now,
+        updatedAt: now,
+      };
+      setNotes((prev) => [newNote, ...prev]);
+      setActiveNoteId(newNote.id);
+      triggerSavedFeedback();
+    } else if (noteDialog.mode === 'rename' && noteDialog.noteId) {
+      commitUntitledSequenceIfMatched(title);
+      setNotes((prev) =>
+        prev.map((n) =>
+          n.id === noteDialog.noteId ? { ...n, title, color, updatedAt: now } : n
+        )
+      );
+    }
+    setNoteDialog((prev) => ({ ...prev, isOpen: false }));
+  };
+
+  const handleOpenNoteInA4 = (note: ArabicNote) => {
+    setActiveNoteId(note.id);
+    setHistory([]);
+    setText(note.content);
+    setIsA4Mode(true);
+  };
+
+  const handleRenameNote = (note: ArabicNote) => {
+    setNoteDialog({
+      isOpen: true,
+      mode: 'rename',
+      noteId: note.id,
+      suggestedTitle: note.title,
+      initialColor: note.color,
+    });
+  };
+
+  const handleDeleteNote = (noteId: string) => {
+    setNotes((prev) => prev.filter((n) => n.id !== noteId));
+    if (activeNoteId === noteId) {
+      setActiveNoteId(null);
+    }
+  };
+
+  const handleStartNewNote = () => {
+    setActiveNoteId(null);
+    setHistory([]);
+    setText('');
+    document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth' });
+    requestAnimationFrame(() => textareaRef.current?.focus());
+  };
+
   const cleanText = cleanComposedArabicText(text);
   const charCount = cleanText.length;
   const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
@@ -283,6 +406,36 @@ export function App() {
                     className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
                   >
                     <TrashIcon className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRequestSaveNote}
+                    disabled={!text.trim() && !activeNote}
+                    title={
+                      saveStatus === 'saved'
+                        ? 'تم حفظ الملاحظة'
+                        : activeNote
+                        ? 'تحديث الملاحظة'
+                        : 'حفظ كملاحظة'
+                    }
+                    aria-label={
+                      saveStatus === 'saved'
+                        ? 'تم حفظ الملاحظة'
+                        : activeNote
+                        ? 'تحديث الملاحظة'
+                        : 'حفظ كملاحظة'
+                    }
+                    className={`p-2 rounded-lg border disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                      saveStatus === 'saved'
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {saveStatus === 'saved' ? (
+                      <CheckIcon className="w-4 h-4" />
+                    ) : (
+                      <SaveNoteIcon className="w-4 h-4" />
+                    )}
                   </button>
                   <button
                     type="button"
@@ -409,7 +562,31 @@ export function App() {
                   تعطيل التحويل
                 </button>
               </div>
-              <span className="text-[11px]">اضغط Shift مرتين للتبديل بين العربية والإنجليزية</span>
+              <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                {activeNote && (
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-blue-700 dark:text-blue-400 truncate max-w-[160px]">
+                      {activeNote.title}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSaveAsNewNote}
+                      className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                    >
+                      حفظ كجديدة
+                    </button>
+                    <span aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={handleStartNewNote}
+                      className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                    >
+                      ملاحظة جديدة
+                    </button>
+                  </div>
+                )}
+                <span className="hidden md:inline">اضغط Shift مرتين للتبديل بين العربية والإنجليزية</span>
+              </div>
             </div>
           </div>
 
@@ -421,6 +598,16 @@ export function App() {
             onEnter={() => handleInsertText('\n')}
           />
         </section>
+
+        {/* Saved Sticky Notes Grid (click any note to open directly in A4 mode) */}
+        <StickyNotesSection
+          notes={notes}
+          activeNoteId={activeNoteId}
+          onOpenNoteInA4={handleOpenNoteInA4}
+          onRenameNote={handleRenameNote}
+          onDeleteNote={handleDeleteNote}
+          onStartNewNote={handleStartNewNote}
+        />
 
         {/* Lexilogos Transliteration Reference Guide */}
         <LexilogosGuide
@@ -536,7 +723,20 @@ export function App() {
         onClear={handleClear}
         onCopy={handleCopy}
         copyStatus={copyStatus}
+        activeNoteTitle={activeNote?.title}
+        onSaveNote={handleRequestSaveNote}
+        saveStatus={saveStatus}
+        disableEscClose={noteDialog.isOpen}
         onClose={() => setIsA4Mode(false)}
+      />
+
+      <SaveNoteDialog
+        isOpen={noteDialog.isOpen}
+        mode={noteDialog.mode}
+        suggestedTitle={noteDialog.suggestedTitle}
+        initialColor={noteDialog.initialColor}
+        onConfirm={handleConfirmNoteDialog}
+        onClose={() => setNoteDialog((prev) => ({ ...prev, isOpen: false }))}
       />
     </div>
   );

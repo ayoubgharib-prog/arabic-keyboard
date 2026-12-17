@@ -15,6 +15,7 @@ import {
   DiagonalExpandIcon,
   ExitFullscreenIcon,
   MoonIcon,
+  SaveNoteIcon,
   SunIcon,
   TrashIcon,
   UndoArrowIcon,
@@ -37,6 +38,10 @@ interface WordA4EditorModalProps {
   onClear: () => void;
   onCopy: () => void;
   copyStatus: 'idle' | 'copied';
+  activeNoteTitle?: string;
+  onSaveNote: () => void;
+  saveStatus: 'idle' | 'saved';
+  disableEscClose?: boolean;
   onClose: () => void;
 }
 
@@ -55,6 +60,10 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   onClear,
   onCopy,
   copyStatus,
+  activeNoteTitle,
+  onSaveNote,
+  saveStatus,
+  disableEscClose = false,
   onClose,
 }) => {
   const [showGlassKeyboard, setShowGlassKeyboard] = useState(true);
@@ -92,7 +101,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || disableEscClose) return;
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -100,7 +109,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
+  }, [isOpen, disableEscClose, onClose]);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -209,6 +218,14 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           <span className="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
             وضع ورقة A4
           </span>
+          {activeNoteTitle && (
+            <>
+              <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">·</span>
+              <span className="text-xs sm:text-sm font-semibold text-blue-700 dark:text-blue-400 truncate max-w-[180px] sm:max-w-[260px]">
+                {activeNoteTitle}
+              </span>
+            </>
+          )}
           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
             {wordCount} كلمة · {charCount} حرف
           </span>
@@ -292,6 +309,37 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
           >
             <TrashIcon className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onSaveNote}
+            disabled={!text.trim() && !activeNoteTitle}
+            title={
+              saveStatus === 'saved'
+                ? 'تم حفظ الملاحظة'
+                : activeNoteTitle
+                ? 'تحديث الملاحظة'
+                : 'حفظ كملاحظة'
+            }
+            aria-label={
+              saveStatus === 'saved'
+                ? 'تم حفظ الملاحظة'
+                : activeNoteTitle
+                ? 'تحديث الملاحظة'
+                : 'حفظ كملاحظة'
+            }
+            className={`p-2 rounded-lg border disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+              saveStatus === 'saved'
+                ? 'bg-emerald-600 border-emerald-600 text-white'
+                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            {saveStatus === 'saved' ? (
+              <CheckIcon className="w-4 h-4" />
+            ) : (
+              <SaveNoteIcon className="w-4 h-4" />
+            )}
           </button>
 
           <button
