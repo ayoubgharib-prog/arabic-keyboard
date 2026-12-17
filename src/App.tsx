@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArabicKeyboardPanel } from './components/ArabicKeyboardPanel';
 import {
   CheckIcon,
@@ -14,12 +14,14 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from './components/EditorIcons';
+import { FontPickerDropdown } from './components/FontPickerDropdown';
 import { LexilogosGuide } from './components/LexilogosGuide';
+import { RichArabicEditor, RichArabicEditorHandle } from './components/RichArabicEditor';
 import { SaveNoteDialog } from './components/SaveNoteDialog';
 import { StickyNotesSection } from './components/StickyNotesSection';
 import { WordA4EditorModal } from './components/WordA4EditorModal';
+import { DEFAULT_FONT_FAMILY } from './data/arabicFonts';
 import { downloadExtensionZip } from './extension/extensionFiles';
-import { createDoubleShiftDetector } from './utils/doubleShift';
 import {
   ArabicNote,
   commitUntitledSequenceIfMatched,
@@ -29,22 +31,36 @@ import {
   NoteColor,
   persistSavedNotes,
 } from './utils/notesStorage';
-import { applyLexilogosKey, cleanComposedArabicText } from './utils/transliteration';
+import {
+  copyRichAndPlainText,
+  ensureFontsFromHtmlLoaded,
+  extractPlainTextFromHtml,
+  plainTextToRichHtml,
+  sanitizeRichHtml,
+} from './utils/richText';
+import { cleanComposedArabicText } from './utils/transliteration';
 
 type WorkspaceTypingMode = 'transliterate' | 'visual_only' | 'disabled';
 type PageTheme = 'light' | 'dark';
 
 const STORAGE_KEY = 'arabic_keyboard_draft_v1';
+const RICH_STORAGE_KEY = 'arabitype_draft_html_v1';
 const THEME_STORAGE_KEY = 'arabic_keyboard_theme_v1';
 
 export function App() {
-  const [text, setText] = useState<string>(() => {
+  const [richHtml, setRichHtml] = useState<string>(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY) || '';
+      const savedRich = localStorage.getItem(RICH_STORAGE_KEY);
+      if (savedRich !== null) {
+        return sanitizeRichHtml(savedRich);
+      }
+      const legacyPlain = localStorage.getItem(STORAGE_KEY) || '';
+      return legacyPlain ? plainTextToRichHtml(legacyPlain) : '';
     } catch {
       return '';
     }
   });
+  const [activeFont, setActiveFont] = useState<string>(DEFAULT_FONT_FAMILY);
   const [pageTheme, setPageTheme] = useState<PageTheme>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -77,7 +93,11 @@ export function App() {
     suggestedTitle: '',
     initialColor: 'amber',
   });
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const mainEditorRef = useRef<RichArabicEditorHandle>(null);
+  const richHtmlRef = useRef<string>(richHtml);
+  richHtmlRef.current = richHtml;
+
+  const plainText = useMemo(() => extractPlainTextFromHtml(richHtml), [richHtml]);
 
   useEffect(() => {
     const isDark = pageTheme === 'dark';
@@ -90,101 +110,40 @@ export function App() {
   }, [pageTheme]);
 
   useEffect(() => {
+    ensureFontsFromHtmlLoaded(richHtml);
     try {
-      localStorage.setItem(STORAGE_KEY, text);
+      localStorage.setItem(RICH_STORAGE_KEY, richHtml);
+      localStorage.setItem(STORAGE_KEY, plainText);
     } catch {
       // Ignore storage quota issues
     }
-  }, [text]);
+  }, [richHtml, plainText]);
 
   useEffect(() => {
     persistSavedNotes(notes);
   }, [notes]);
 
-  const updateTextWithHistory = (nextText: string, nextCursor?: number) => {
-    setHistory((prev) => [...prev.slice(-29), text]);
-    setText(nextText);
-    if (nextCursor !== undefined) {
-      requestAnimationFrame(() => {
-        const el = textareaRef.current;
-        if (el) {
-          el.focus();
-          el.setSelectionRange(nextCursor, nextCursor);
-        }
-      });
-    }
+  const handleChangeHtml = (nextHtml: string) => {
+    if (nextHtml === richHtmlRef.current) return;
+    setHistory((prev) => [...prev.slice(-29), richHtmlRef.current]);
+    setRichHtml(nextHtml);
   };
 
   const handleInsertText = (snippet: string) => {
-    const el = textareaRef.current;
-    if (!el) {
-      updateTextWithHistory(text + snippet);
-      return;
-    }
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    const next = text.slice(0, start) + snippet + text.slice(end);
-    updateTextWithHistory(next, start + snippet.length);
+    mainEditorRef.current?.insertText(snippet);
   };
 
   const handleBackspace = () => {
-    const el = textareaRef.current;
-    if (!el) {
-      if (text.length > 0) updateTextWithHistory(text.slice(0, -1));
-      return;
-    }
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    if (start === end && start > 0) {
-      const removeCount = text.slice(start - 2, start) === 'ء\u200C' ? 2 : 1;
-      const next = text.slice(0, start - removeCount) + text.slice(end);
-      updateTextWithHistory(next, start - removeCount);
-    } else if (start !== end) {
-      const next = text.slice(0, start) + text.slice(end);
-      updateTextWithHistory(next, start);
-    }
-  };
-
-  const doubleShiftRef = useRef(
-    createDoubleShiftDetector(() => {
-      setTypingMode((prev) => (prev === 'transliterate' ? 'disabled' : 'transliterate'));
-    })
-  );
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    doubleShiftRef.current.handleKeyDown(
-      e.key,
-      e.repeat,
-      e.code,
-      e.ctrlKey || e.altKey || e.metaKey
-    );
-    if (typingMode !== 'transliterate') return;
-    if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
-    if (e.key.length !== 1) return;
-
-    e.preventDefault();
-    const el = e.currentTarget;
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    const result = applyLexilogosKey(text, start, end, e.key);
-    updateTextWithHistory(result.value, result.cursor);
+    mainEditorRef.current?.backspace();
   };
 
   const handleCopy = async () => {
-    const clean = cleanComposedArabicText(text);
+    const clean = cleanComposedArabicText(plainText);
     if (!clean) return;
-    try {
-      await navigator.clipboard.writeText(clean);
+    const copied = await copyRichAndPlainText(richHtml, plainText);
+    if (copied) {
       setCopyStatus('copied');
       setTimeout(() => setCopyStatus('idle'), 2000);
-    } catch {
-      const el = textareaRef.current;
-      if (el) {
-        el.select();
-        document.execCommand('copy');
-        setCopyStatus('copied');
-        setTimeout(() => setCopyStatus('idle'), 2000);
-      }
     }
   };
 
@@ -192,21 +151,22 @@ export function App() {
     if (history.length === 0) return;
     const prev = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
-    setText(prev);
-    requestAnimationFrame(() => textareaRef.current?.focus());
+    setRichHtml(prev);
+    if (!isA4Mode) {
+      requestAnimationFrame(() => mainEditorRef.current?.focus());
+    }
   };
 
   const handleClear = () => {
-    if (!text) return;
-    updateTextWithHistory('', 0);
+    if (!plainText && !richHtml) return;
+    handleChangeHtml('');
+    if (!isA4Mode) {
+      requestAnimationFrame(() => mainEditorRef.current?.focus());
+    }
   };
 
   const handleSelectAll = () => {
-    const el = textareaRef.current;
-    if (el) {
-      el.focus();
-      el.setSelectionRange(0, el.value.length);
-    }
+    mainEditorRef.current?.selectAll();
   };
 
   const handleDownloadExtension = () => {
@@ -226,7 +186,11 @@ export function App() {
     if (activeNote) {
       const now = new Date().toISOString();
       setNotes((prev) =>
-        prev.map((n) => (n.id === activeNote.id ? { ...n, content: text, updatedAt: now } : n))
+        prev.map((n) =>
+          n.id === activeNote.id
+            ? { ...n, content: plainText, richContent: richHtml, updatedAt: now }
+            : n
+        )
       );
       triggerSavedFeedback();
       return;
@@ -256,7 +220,8 @@ export function App() {
       const newNote: ArabicNote = {
         id: createNoteId(),
         title,
-        content: text,
+        content: plainText,
+        richContent: richHtml,
         color,
         createdAt: now,
         updatedAt: now,
@@ -278,7 +243,11 @@ export function App() {
   const handleOpenNoteInA4 = (note: ArabicNote) => {
     setActiveNoteId(note.id);
     setHistory([]);
-    setText(note.content);
+    const nextHtml = note.richContent
+      ? sanitizeRichHtml(note.richContent)
+      : plainTextToRichHtml(note.content);
+    ensureFontsFromHtmlLoaded(nextHtml);
+    setRichHtml(nextHtml);
     setIsA4Mode(true);
   };
 
@@ -302,12 +271,13 @@ export function App() {
   const handleStartNewNote = () => {
     setActiveNoteId(null);
     setHistory([]);
-    setText('');
+    setRichHtml('');
+    setActiveFont(DEFAULT_FONT_FAMILY);
     document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth' });
-    requestAnimationFrame(() => textareaRef.current?.focus());
+    requestAnimationFrame(() => mainEditorRef.current?.focus());
   };
 
-  const cleanText = cleanComposedArabicText(text);
+  const cleanText = cleanComposedArabicText(plainText);
   const charCount = cleanText.length;
   const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
 
@@ -322,9 +292,9 @@ export function App() {
             </div>
           )}
 
-          {/* Unified Page Top Bar & Text Display Area */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden mb-3 transition-colors shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <header className="px-3 sm:px-5 py-2.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+          {/* Unified Page Top Bar & Text Display Area (no overflow-hidden so FontPickerDropdown can float freely) */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl mb-3 transition-colors shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <header className="rounded-t-xl px-3 sm:px-5 py-2.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <a
                   href="#workspace"
@@ -358,7 +328,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleSelectAll}
-                    disabled={!text}
+                    disabled={!plainText}
                     title="تحديد الكل"
                     aria-label="تحديد الكل"
                     className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
@@ -400,7 +370,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleClear}
-                    disabled={!text}
+                    disabled={!plainText}
                     title="حذف النص"
                     aria-label="حذف النص"
                     className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
@@ -410,7 +380,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleRequestSaveNote}
-                    disabled={!text.trim() && !activeNote}
+                    disabled={!plainText.trim() && !activeNote}
                     title={
                       saveStatus === 'saved'
                         ? 'تم حفظ الملاحظة'
@@ -450,6 +420,14 @@ export function App() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <FontPickerDropdown
+                  activeFont={activeFont}
+                  onSelectFont={(font) => {
+                    setActiveFont(font);
+                    mainEditorRef.current?.applyFont(font);
+                  }}
+                />
+
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -501,32 +479,28 @@ export function App() {
               </div>
             </header>
 
-            <textarea
-              ref={textareaRef}
-              dir="rtl"
-              rows={3}
-              data-arabic-kb-native="true"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              onKeyUp={(e) =>
-                doubleShiftRef.current.handleKeyUp(
-                  e.key,
-                  e.code,
-                  e.ctrlKey || e.altKey || e.metaKey
-                )
+            <RichArabicEditor
+              ref={mainEditorRef}
+              richHtml={richHtml}
+              plainText={plainText}
+              fontSize={fontSize}
+              activeFont={activeFont}
+              transliterationEnabled={typingMode === 'transliterate'}
+              onChangeHtml={handleChangeHtml}
+              onDetectedFontChange={setActiveFont}
+              onDoubleShift={() =>
+                setTypingMode((prev) => (prev === 'transliterate' ? 'disabled' : 'transliterate'))
               }
-              onBlur={() => doubleShiftRef.current.reset()}
-              style={{ fontSize: `${fontSize}px` }}
+              minHeightPx={96}
               placeholder={
                 typingMode === 'transliterate'
-                  ? 'ابدأ الكتابة بحروف لوحة المفاتيح الإنجليزية (مثل: alslam gleykm) أو اضغط على الحروف أدناه — واضغط Shift مرتين للتبديل للإنجليزية...'
+                  ? 'ابدأ الكتابة بحروف لوحة المفاتيح الإنجليزية (مثل: alslam gleykm) أو اضغط على الحروف أدناه — يمكنك اختيار خط مختلف لأي كلمة...'
                   : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى التحويل العربي...'
               }
-              className="w-full px-4 sm:px-5 py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed outline-none resize-y min-h-[92px] placeholder:text-slate-400 dark:placeholder:text-slate-500 placeholder:text-sm sm:placeholder:text-base"
+              className="px-4 sm:px-5 py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed max-h-[260px] overflow-y-auto"
             />
 
-            <div className="px-3 sm:px-5 py-1.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-b-xl px-3 sm:px-5 py-1.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
               <div className="inline-flex items-center p-0.5 bg-slate-200/75 dark:bg-slate-800 rounded-lg gap-0.5">
                 <button
                   type="button"
@@ -612,8 +586,9 @@ export function App() {
         {/* Lexilogos Transliteration Reference Guide */}
         <LexilogosGuide
           onSendToEditor={(converted) => {
-            const prefix = text && !text.endsWith('\n') && !text.endsWith(' ') ? `${text} ` : text;
-            updateTextWithHistory(prefix + converted, (prefix + converted).length);
+            const sep =
+              plainText && !plainText.endsWith('\n') && !plainText.endsWith(' ') ? ' ' : '';
+            mainEditorRef.current?.appendText(sep + converted);
             document.getElementById('workspace')?.scrollIntoView({ behavior: 'smooth' });
           }}
         />
@@ -706,13 +681,16 @@ export function App() {
 
       <WordA4EditorModal
         isOpen={isA4Mode}
-        text={text}
+        richHtml={richHtml}
+        plainText={plainText}
         fontSize={fontSize}
+        activeFont={activeFont}
         transliterationEnabled={typingMode === 'transliterate'}
         canUndo={history.length > 0}
         pageTheme={pageTheme}
         onTogglePageTheme={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-        onChangeText={updateTextWithHistory}
+        onChangeHtml={handleChangeHtml}
+        onChangeActiveFont={setActiveFont}
         onToggleTransliteration={() =>
           setTypingMode((prev) => (prev === 'transliterate' ? 'disabled' : 'transliterate'))
         }

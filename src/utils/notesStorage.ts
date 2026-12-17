@@ -4,6 +4,7 @@ export interface ArabicNote {
   id: string;
   title: string;
   content: string;
+  richContent?: string;
   color: NoteColor;
   createdAt: string;
   updatedAt: string;

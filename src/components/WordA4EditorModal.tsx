@@ -5,8 +5,7 @@ import {
   NUMERAL_KEYS,
   SPECIAL_FORMS_KEYS,
 } from '../data/keyboardLayout';
-import { createDoubleShiftDetector } from '../utils/doubleShift';
-import { applyLexilogosKey, cleanComposedArabicText } from '../utils/transliteration';
+import { cleanComposedArabicText } from '../utils/transliteration';
 import {
   CheckIcon,
   CloseIcon,
@@ -22,16 +21,21 @@ import {
   ZoomInIcon,
   ZoomOutIcon,
 } from './EditorIcons';
+import { FontPickerDropdown } from './FontPickerDropdown';
+import { RichArabicEditor, RichArabicEditorHandle } from './RichArabicEditor';
 
 interface WordA4EditorModalProps {
   isOpen: boolean;
-  text: string;
+  richHtml: string;
+  plainText: string;
   fontSize: number;
+  activeFont: string;
   transliterationEnabled: boolean;
   canUndo: boolean;
   pageTheme: 'light' | 'dark';
   onTogglePageTheme: () => void;
-  onChangeText: (nextText: string, nextCursor?: number) => void;
+  onChangeHtml: (nextHtml: string) => void;
+  onChangeActiveFont: (fontFamily: string) => void;
   onToggleTransliteration: () => void;
   onChangeFontSize: (delta: number) => void;
   onUndo: () => void;
@@ -47,13 +51,16 @@ interface WordA4EditorModalProps {
 
 export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   isOpen,
-  text,
+  richHtml,
+  plainText,
   fontSize,
+  activeFont,
   transliterationEnabled,
   canUndo,
   pageTheme,
   onTogglePageTheme,
-  onChangeText,
+  onChangeHtml,
+  onChangeActiveFont,
   onToggleTransliteration,
   onChangeFontSize,
   onUndo,
@@ -69,15 +76,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   const [showGlassKeyboard, setShowGlassKeyboard] = useState(true);
   const [isKeyboardExpanded, setIsKeyboardExpanded] = useState(false);
   const [showExtraRow, setShowExtraRow] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const onToggleRef = useRef(onToggleTransliteration);
-  onToggleRef.current = onToggleTransliteration;
-
-  const doubleShiftRef = useRef(
-    createDoubleShiftDetector(() => {
-      onToggleRef.current();
-    })
-  );
+  const richEditorRef = useRef<RichArabicEditorHandle>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -87,11 +86,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
     document.body.style.overflow = 'hidden';
 
     requestAnimationFrame(() => {
-      const el = textareaRef.current;
-      if (el) {
-        el.focus();
-        el.setSelectionRange(el.value.length, el.value.length);
-      }
+      richEditorRef.current?.focus();
     });
 
     return () => {
@@ -111,82 +106,19 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, disableEscClose, onClose]);
 
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el || !isOpen) return;
-    el.style.height = 'auto';
-    el.style.height = `${Math.max(880, el.scrollHeight)}px`;
-  }, [text, fontSize, isOpen]);
-
   if (!isOpen) return null;
 
   const isDarkGlass = pageTheme === 'dark';
-  const cleanText = cleanComposedArabicText(text);
+  const cleanText = cleanComposedArabicText(plainText);
   const charCount = cleanText.length;
   const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
 
   const insertAtCursor = (snippet: string) => {
-    const el = textareaRef.current;
-    if (!el) {
-      onChangeText(text + snippet);
-      return;
-    }
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    const next = text.slice(0, start) + snippet + text.slice(end);
-    onChangeText(next, start + snippet.length);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(start + snippet.length, start + snippet.length);
-    });
+    richEditorRef.current?.insertText(snippet);
   };
 
   const handleBackspace = () => {
-    const el = textareaRef.current;
-    if (!el) {
-      if (text.length > 0) onChangeText(text.slice(0, -1));
-      return;
-    }
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    if (start === end && start > 0) {
-      const removeCount = text.slice(start - 2, start) === 'ء\u200C' ? 2 : 1;
-      const next = text.slice(0, start - removeCount) + text.slice(end);
-      onChangeText(next, start - removeCount);
-      requestAnimationFrame(() => {
-        el.focus();
-        el.setSelectionRange(start - removeCount, start - removeCount);
-      });
-    } else if (start !== end) {
-      const next = text.slice(0, start) + text.slice(end);
-      onChangeText(next, start);
-      requestAnimationFrame(() => {
-        el.focus();
-        el.setSelectionRange(start, start);
-      });
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    doubleShiftRef.current.handleKeyDown(
-      e.key,
-      e.repeat,
-      e.code,
-      e.ctrlKey || e.altKey || e.metaKey
-    );
-    if (!transliterationEnabled) return;
-    if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
-    if (e.key.length !== 1) return;
-
-    e.preventDefault();
-    const el = e.currentTarget;
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    const res = applyLexilogosKey(text, start, end, e.key);
-    onChangeText(res.value, res.cursor);
-    requestAnimationFrame(() => {
-      el.setSelectionRange(res.cursor, res.cursor);
-    });
+    richEditorRef.current?.backspace();
   };
 
   const compactSpecialRow = [
@@ -268,6 +200,15 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             )}
           </button>
 
+          <FontPickerDropdown
+            activeFont={activeFont}
+            onSelectFont={(font) => {
+              onChangeActiveFont(font);
+              richEditorRef.current?.applyFont(font);
+            }}
+            compact
+          />
+
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -303,7 +244,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           <button
             type="button"
             onClick={onClear}
-            disabled={!text}
+            disabled={!plainText}
             title="مسح الورقة"
             aria-label="مسح الورقة"
             className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
@@ -314,7 +255,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           <button
             type="button"
             onClick={onSaveNote}
-            disabled={!text.trim() && !activeNoteTitle}
+            disabled={!plainText.trim() && !activeNoteTitle}
             title={
               saveStatus === 'saved'
                 ? 'تم حفظ الملاحظة'
@@ -380,28 +321,25 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
         }`}
       >
         <div className="mx-auto w-full max-w-[1040px] min-h-[1123px] bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-800 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_44px_-12px_rgba(0,0,0,0.5)] rounded-sm px-4 sm:px-8 py-5 sm:py-7 transition-colors">
-          <textarea
-            ref={textareaRef}
-            dir="rtl"
-            data-arabic-kb-native="true"
-            value={text}
-            onChange={(e) => onChangeText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onKeyUp={(e) =>
-              doubleShiftRef.current.handleKeyUp(
-                e.key,
-                e.code,
-                e.ctrlKey || e.altKey || e.metaKey
-              )
-            }
-            onBlur={() => doubleShiftRef.current.reset()}
-            style={{ fontSize: `${fontSize}px` }}
+          <RichArabicEditor
+            ref={richEditorRef}
+            richHtml={richHtml}
+            plainText={plainText}
+            fontSize={fontSize}
+            activeFont={activeFont}
+            transliterationEnabled={transliterationEnabled}
+            onChangeHtml={onChangeHtml}
+            onDetectedFontChange={onChangeActiveFont}
+            onDoubleShift={onToggleTransliteration}
+            minHeightPx={960}
+            autoGrow
+            placeholderClassName="px-0 py-0"
             placeholder={
               transliterationEnabled
-                ? 'اكتب هنا مباشرة باستخدام لوحة المفاتيح الإنجليزية أو اللوحة البصرية — اضغط Shift مرتين للتبديل للإنجليزية...'
+                ? 'اكتب هنا مباشرة باستخدام لوحة المفاتيح الإنجليزية أو اللوحة البصرية — يمكنك تغيير الخط في أي وقت...'
                 : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى العربية...'
             }
-            className="w-full min-h-[960px] bg-transparent text-slate-900 dark:text-slate-100 leading-[1.85] outline-none resize-none placeholder:text-slate-300 dark:placeholder:text-slate-600 placeholder:text-base"
+            className="text-slate-900 dark:text-slate-100 leading-[1.85]"
           />
         </div>
       </div>
