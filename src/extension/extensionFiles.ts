@@ -1,10 +1,28 @@
-import { buildZipBlob, ZipFileEntry } from '../utils/zipBuilder';
+import { base64ToUint8Array, buildZipBlob, ZipFileEntry } from '../utils/zipBuilder';
+
+const ICON_16_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABtklEQVR42mNgoBUwC38pYxn6wsEm+IWDfeBzGZINsAh7sdg65MV/u8Dn/x39ny8mSTNQI4918IvvQJv/O/k//+/q++yzh/czHqINsA16EQPT7Obz7L+n17P/Ph5PY4g2wCHg+W5niM2HvbyeHfb1ePo/yPXhbqI0A22VcfZ7/htkM9DZOX7uT3NCXB/8j3O6+jvD/pQEQQNcfJ8XuAM1A23+7e35TCTU5Z5IvNOV31n2J/4X2ewvIGiAu/ez816ez/77uj9dDxPLsTu2vtR6z/8Gi43n8WoGBpYOSLOf+5P/YS53t6c4nG/Isz3cUGG1c3ujxfr/PaZL/k81mqWB0wBgSDf7AzWHu9z5n+R48X+O3dH/5da7/jdZrPvfa7r4/3Sj6f8X6Pc14zTA3+3J4wig5kTHS4ez7E40AJ3d0GCxoaHbdGnDDMNphxfrdf9fp13/GKvmYNeHDpHOt/8nO5z/n2l/0gFdfpluu8N67br/uzSK/h9Sy7LBMCDG6frsFIdz/4F+fozLhbs1Ch8fVU37f04pZjaGJNDPJsDQdii13quDy4DDqhk6Z5TjHK4pBJtQLdcCAMprz33LcodvAAAAAElFTkSuQmCC';
+
+const ICON_32_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD30lEQVR42u3VS0wTeRwHcA4cOHDwwNFkfSCiPKyiUOmTtkBpaaFQwAe7oiK+qnZ1VVZ8zIJvNPiIolExoSaKZMWIj2gN4lvBKCruQ9y4ip3OhgMHDz1w+PqbKYPdJoQCrdHESeY088/n95v/7/+dsLDv17d4JRf9Z5MWckxqAcfIrByjyOMYlcVt+yJ4ShE3lnDMLuBAOBT5HJQWN9S5bmhy3GNDXgDhm31x1WccWrO7POQF0Gd/KeB5/8d1ZjfSTezLkOIESwbDM0wsMo0s9AZWErIC5PlcjYin+eLZXjzLwMKQxVaHBCc4XJnHdfvhfYT3ibgxi0W23tVtznSFB70AmnSdiGt53CR07tQbWaeIm/QumDNcsKR364JegNridgi4eQDnP3uJwcCWiHgO4fnp71Cke3M6qDjBEXR/1HonXcCpcw/dkUY9G2nKdHlEfI62Cz9pXn1crO6ICFoBtN/Ffji/5w7xeU7GB4c1/V/M1b7mcZSqn2GZqq04aAUQfs0XN3j3PFt8XqB7m83jCzSdhD/FctVjrFbcbQ4KTnAU3X2ZIu6d9B66ByZ9nvZ1+IK0zp4lhK9QPsIaxR2sl93s25R6LWrUBVDXdj8ctOc1/u+VqZ/U8Ljdi6Mi9Sq2SS/ZR10ATXp7f8AIOJ1x/qhJ/d+zKR9I7Yrb2NCPM9KL2JFy/uGocOo62h/PzfjQNdj7G2TOrorUK/hN2oSdKeexb9YZHJh5OnrEBRBeZfTBKWBQqPsHxZq/sDDtBcpUT0Cd42d5K3XuxObZXnxXcgPhDhxMqsPRGcerRlwA4W8/4+8pYHj8T8KfY6mqXcDXEr5RdoPwy6iUXhjADyWdQu2MWpyUHOoaEU6wXMTzBPyNgC/qx1cp7xN+S8C39OO7k89h/6x6AT9G+CnJQdRPq8bZhF3yYRdAk17L5zqPzyH8R80fhHfwATOAl8uuE96MKhGfWY/DSSdxbPpR1BHuSKzGuYQd+D2eqR0WTnAERWuPGK08TtHqoZAZ8lwfn34kqk5ywONI3IsGwi/EbUPz1F97rseuC/wPSZOe65PrhPPR2t4U6PoziXuaGhK2oyluKy5PLQfhaJm8OjfgAihaG31znY9WGjhroOsb4yutIn4jdi1uTbbh3qSljQEtpq7HEO7xzfU1iru9lHAB/90uxm2NuDJlYy+Pt8bYcH9SGdomlnieTZgfOeRimvRSynX45vo6ecuJ4Q6xM9Z+ojVmpYC3TyxBx4R56BxfWDrkQurcSp+doc4Z+qMxv8hbGDpq8cMt4HbMynj67Exb9EKGOmdejStg/v7BYg37fn1t1ycfs9+hTuaDTwAAAABJRU5ErkJggg==';
+
+const ICON_48_B64 =
+  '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';
+
+const ICON_128_B64 =
+  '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';
 
 const MANIFEST_JSON = `{
   "manifest_version": 3,
   "name": "ArabiType — لوحة المفاتيح العربية",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "لوحة مفاتيح عربية بصرية بتصميم زجاجي عصري، أو تحويل مباشر من لوحة المفاتيح الإنجليزية إلى العربية وفق نظام Lexilogos.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -12,7 +30,13 @@ const MANIFEST_JSON = `{
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "ArabiType — لوحة المفاتيح العربية"
+    "default_title": "ArabiType — لوحة المفاتيح العربية",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {
@@ -183,6 +207,7 @@ const POPUP_HTML = `<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ArabiType — لوحة المفاتيح العربية</title>
+    <link rel="icon" type="image/png" href="icons/icon32.png" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
@@ -1389,6 +1414,10 @@ export function getExtensionEntries(): ZipFileEntry[] {
     { name: 'popup.js', content: POPUP_JS },
     { name: 'content.js', content: CONTENT_JS },
     { name: 'README.txt', content: README_TXT },
+    { name: 'icons/icon16.png', content: base64ToUint8Array(ICON_16_B64) },
+    { name: 'icons/icon32.png', content: base64ToUint8Array(ICON_32_B64) },
+    { name: 'icons/icon48.png', content: base64ToUint8Array(ICON_48_B64) },
+    { name: 'icons/icon128.png', content: base64ToUint8Array(ICON_128_B64) },
   ];
 }
 

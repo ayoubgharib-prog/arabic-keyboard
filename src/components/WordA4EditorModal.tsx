@@ -59,7 +59,6 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
 }) => {
   const [showGlassKeyboard, setShowGlassKeyboard] = useState(true);
   const [isKeyboardExpanded, setIsKeyboardExpanded] = useState(false);
-  const [glassTheme, setGlassTheme] = useState<'light' | 'dark'>(pageTheme);
   const [showExtraRow, setShowExtraRow] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const onToggleRef = useRef(onToggleTransliteration);
@@ -70,10 +69,6 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
       onToggleRef.current();
     })
   );
-
-  useEffect(() => {
-    setGlassTheme(pageTheme);
-  }, [pageTheme]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -116,7 +111,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
 
   if (!isOpen) return null;
 
-  const isDarkGlass = glassTheme === 'dark';
+  const isDarkGlass = pageTheme === 'dark';
   const cleanText = cleanComposedArabicText(text);
   const charCount = cleanText.length;
   const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
@@ -239,16 +234,6 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
               className="px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               إظهار الكيبورد الزجاجي
-            </button>
-          )}
-
-          {showGlassKeyboard && (
-            <button
-              type="button"
-              onClick={() => setGlassTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {isDarkGlass ? 'كيبورد فاتح' : 'كيبورد داكن'}
             </button>
           )}
 

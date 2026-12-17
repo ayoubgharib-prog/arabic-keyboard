@@ -1,6 +1,18 @@
 export interface ZipFileEntry {
   name: string;
-  content: string;
+  content: string | Uint8Array;
+}
+
+export function base64ToUint8Array(base64: string): Uint8Array {
+  if (typeof atob === 'function') {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+  return Uint8Array.from(Buffer.from(base64, 'base64'));
 }
 
 const CRC_TABLE = (() => {
@@ -44,7 +56,8 @@ export function buildZipBlob(entries: ZipFileEntry[]): Blob {
 
   for (const entry of entries) {
     const nameBytes = encoder.encode(entry.name);
-    const dataBytes = encoder.encode(entry.content);
+    const dataBytes =
+      typeof entry.content === 'string' ? encoder.encode(entry.content) : entry.content;
     const crc = crc32(dataBytes);
 
     // Local file header (30 bytes + filename)
@@ -110,9 +123,9 @@ export function buildZipBlob(entries: ZipFileEntry[]): Blob {
 
   return new Blob(
     [
-      ...localParts.map((p) => p.buffer as ArrayBuffer),
-      ...centralParts.map((p) => p.buffer as ArrayBuffer),
-      eocd.buffer as ArrayBuffer,
+      ...localParts.map((p) => p.buffer.slice(p.byteOffset, p.byteOffset + p.byteLength) as ArrayBuffer),
+      ...centralParts.map((p) => p.buffer.slice(p.byteOffset, p.byteOffset + p.byteLength) as ArrayBuffer),
+      eocd.buffer.slice(eocd.byteOffset, eocd.byteOffset + eocd.byteLength) as ArrayBuffer,
     ],
     { type: 'application/zip' }
   );

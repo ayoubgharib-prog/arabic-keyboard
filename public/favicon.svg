@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="arabitype-a-grad" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="48%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+  </defs>
+  <path
+    fill="url(#arabitype-a-grad)"
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M53 14 H75 L111 114 H91 L83.1 92 H44.9 L37 114 H17 L53 14 Z M64 39 L50.7 76 H77.3 L64 39 Z"
+  />
+</svg>

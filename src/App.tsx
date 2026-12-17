@@ -4,6 +4,7 @@ import {
   CheckIcon,
   CopyIcon,
   ExpandFullscreenIcon,
+  GoogleSearchIcon,
   MoonIcon,
   SelectAllIcon,
   SunIcon,
@@ -241,6 +242,28 @@ export function App() {
                   >
                     <SelectAllIcon className="w-4 h-4" />
                   </button>
+                  {cleanText.trim() ? (
+                    <a
+                      href={`https://www.google.com/search?q=${encodeURIComponent(cleanText.trim())}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="البحث في غوغل"
+                      aria-label="البحث في غوغل"
+                      className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <GoogleSearchIcon className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      title="البحث في غوغل"
+                      aria-label="البحث في غوغل"
+                      className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 opacity-40 transition-colors shrink-0 inline-flex items-center justify-center"
+                    >
+                      <GoogleSearchIcon className="w-4 h-4" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleUndo}
