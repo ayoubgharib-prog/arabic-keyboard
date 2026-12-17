@@ -15,6 +15,7 @@ import {
   ExitFullscreenIcon,
   MoonIcon,
   SaveNoteIcon,
+  SelectAllIcon,
   SunIcon,
   TrashIcon,
   UndoArrowIcon,
@@ -40,7 +41,7 @@ interface WordA4EditorModalProps {
   onChangeFontSize: (delta: number) => void;
   onUndo: () => void;
   onClear: () => void;
-  onCopy: () => void;
+  onNotifyCopied: () => void;
   copyStatus: 'idle' | 'copied';
   activeNoteTitle?: string;
   onSaveNote: () => void;
@@ -65,7 +66,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   onChangeFontSize,
   onUndo,
   onClear,
-  onCopy,
+  onNotifyCopied,
   copyStatus,
   activeNoteTitle,
   onSaveNote,
@@ -76,10 +77,14 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   const [showGlassKeyboard, setShowGlassKeyboard] = useState(true);
   const [isKeyboardExpanded, setIsKeyboardExpanded] = useState(false);
   const [showExtraRow, setShowExtraRow] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false);
   const richEditorRef = useRef<RichArabicEditorHandle>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setHasSelection(false);
+      return;
+    }
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = 'hidden';
@@ -285,10 +290,26 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
 
           <button
             type="button"
-            onClick={onCopy}
-            disabled={!cleanText}
-            title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
-            aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => richEditorRef.current?.selectAll()}
+            disabled={!plainText}
+            title="تحديد الكل"
+            aria-label="تحديد الكل"
+            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+          >
+            <SelectAllIcon className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={async () => {
+              const copied = await richEditorRef.current?.copySelection();
+              if (copied) onNotifyCopied();
+            }}
+            disabled={!hasSelection}
+            title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
+            aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
             className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
               copyStatus === 'copied'
                 ? 'bg-emerald-600 hover:bg-emerald-700'
@@ -330,6 +351,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             transliterationEnabled={transliterationEnabled}
             onChangeHtml={onChangeHtml}
             onDetectedFontChange={onChangeActiveFont}
+            onSelectionChange={setHasSelection}
             onDoubleShift={onToggleTransliteration}
             minHeightPx={960}
             autoGrow

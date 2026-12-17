@@ -587,6 +587,36 @@ export function performRichBackspace(range: Range, rootEl: HTMLElement): Range {
   return range;
 }
 
+/** Extracts sanitized rich HTML and plain text for ONLY the currently highlighted Range. */
+export function extractSelectedHtmlAndPlain(
+  range: Range,
+  rootEl: HTMLElement
+): { html: string; plain: string } {
+  if (range.collapsed) return { html: '', plain: '' };
+
+  const temp = document.createElement('div');
+  temp.appendChild(range.cloneContents());
+
+  // If the entire selection sits inside a single styled span, cloneContents() returns bare text nodes;
+  // re-wrap those text nodes in the enclosing font so multi-font formatting is preserved on partial copy.
+  const enclosingFont = getFontFamilyAtNode(range.commonAncestorContainer, rootEl);
+  if (enclosingFont) {
+    const cssFont = buildFontCssValue(enclosingFont);
+    Array.from(temp.childNodes).forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE && (child.textContent || '').length > 0) {
+        const span = document.createElement('span');
+        span.style.fontFamily = cssFont;
+        span.textContent = child.textContent;
+        temp.replaceChild(span, child);
+      }
+    });
+  }
+
+  const html = sanitizeRichHtml(temp.innerHTML);
+  const plain = extractPlainTextFromHtml(html) || range.toString();
+  return { html, plain };
+}
+
 /** Copies both clean Arabic plain text and rich multi-font HTML to clipboard. */
 export async function copyRichAndPlainText(richHtml: string, plainText: string): Promise<boolean> {
   const cleanPlain = cleanComposedArabicText(plainText);

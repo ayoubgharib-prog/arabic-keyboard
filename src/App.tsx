@@ -32,7 +32,6 @@ import {
   persistSavedNotes,
 } from './utils/notesStorage';
 import {
-  copyRichAndPlainText,
   ensureFontsFromHtmlLoaded,
   extractPlainTextFromHtml,
   plainTextToRichHtml,
@@ -75,6 +74,7 @@ export function App() {
   const [history, setHistory] = useState<string[]>([]);
   const [typingMode, setTypingMode] = useState<WorkspaceTypingMode>('transliterate');
   const [fontSize, setFontSize] = useState<number>(22);
+  const [hasMainSelection, setHasMainSelection] = useState<boolean>(false);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved'>('idle');
   const [downloadMessage, setDownloadMessage] = useState<string>('');
@@ -137,13 +137,15 @@ export function App() {
     mainEditorRef.current?.backspace();
   };
 
+  const triggerCopiedFeedback = () => {
+    setCopyStatus('copied');
+    setTimeout(() => setCopyStatus('idle'), 2000);
+  };
+
   const handleCopy = async () => {
-    const clean = cleanComposedArabicText(plainText);
-    if (!clean) return;
-    const copied = await copyRichAndPlainText(richHtml, plainText);
+    const copied = await mainEditorRef.current?.copySelection();
     if (copied) {
-      setCopyStatus('copied');
-      setTimeout(() => setCopyStatus('idle'), 2000);
+      triggerCopiedFeedback();
     }
   };
 
@@ -309,10 +311,11 @@ export function App() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={handleCopy}
-                    disabled={!cleanText}
-                    title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
-                    aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص'}
+                    disabled={!hasMainSelection}
+                    title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
+                    aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
                     className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
                       copyStatus === 'copied'
                         ? 'bg-emerald-600 hover:bg-emerald-700'
@@ -327,6 +330,7 @@ export function App() {
                   </button>
                   <button
                     type="button"
+                    onMouseDown={(e) => e.preventDefault()}
                     onClick={handleSelectAll}
                     disabled={!plainText}
                     title="تحديد الكل"
@@ -488,16 +492,19 @@ export function App() {
               transliterationEnabled={typingMode === 'transliterate'}
               onChangeHtml={handleChangeHtml}
               onDetectedFontChange={setActiveFont}
+              onSelectionChange={setHasMainSelection}
               onDoubleShift={() =>
                 setTypingMode((prev) => (prev === 'transliterate' ? 'disabled' : 'transliterate'))
               }
-              minHeightPx={96}
+              minHeightPx={110}
+              initialHeightPx={160}
+              resizable
               placeholder={
                 typingMode === 'transliterate'
                   ? 'ابدأ الكتابة بحروف لوحة المفاتيح الإنجليزية (مثل: alslam gleykm) أو اضغط على الحروف أدناه — يمكنك اختيار خط مختلف لأي كلمة...'
                   : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى التحويل العربي...'
               }
-              className="px-4 sm:px-5 py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed max-h-[260px] overflow-y-auto"
+              className="px-4 sm:px-5 py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed"
             />
 
             <div className="rounded-b-xl px-3 sm:px-5 py-1.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -699,7 +706,7 @@ export function App() {
         }
         onUndo={handleUndo}
         onClear={handleClear}
-        onCopy={handleCopy}
+        onNotifyCopied={triggerCopiedFeedback}
         copyStatus={copyStatus}
         activeNoteTitle={activeNote?.title}
         onSaveNote={handleRequestSaveNote}

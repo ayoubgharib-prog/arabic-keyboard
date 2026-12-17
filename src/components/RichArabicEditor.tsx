@@ -7,16 +7,18 @@ import React, {
 import { createDoubleShiftDetector } from '../utils/doubleShift';
 import {
   applyFontToSelectionRange,
+  copyRichAndPlainText,
   deleteCharsBeforeCaret,
   ensureFontsFromHtmlLoaded,
   extractPlainTextFromHtml,
+  extractSelectedHtmlAndPlain,
   getFontFamilyAtNode,
   getTextBeforeCaret,
   insertTextWithFontAtRange,
   performRichBackspace,
   sanitizeRichHtml,
 } from '../utils/richText';
-import { applyLexilogosKey } from '../utils/transliteration';
+import { applyLexilogosKey, cleanComposedArabicText } from '../utils/transliteration';
 
 export interface RichArabicEditorHandle {
   focus: () => void;
@@ -25,6 +27,7 @@ export interface RichArabicEditorHandle {
   backspace: () => void;
   selectAll: () => void;
   applyFont: (fontFamily: string) => void;
+  copySelection: () => Promise<boolean>;
 }
 
 interface RichArabicEditorProps {
@@ -37,9 +40,12 @@ interface RichArabicEditorProps {
   placeholderClassName?: string;
   className?: string;
   minHeightPx?: number;
+  initialHeightPx?: number;
+  resizable?: boolean;
   autoGrow?: boolean;
   onChangeHtml: (nextHtml: string) => void;
   onDetectedFontChange?: (fontFamily: string) => void;
+  onSelectionChange?: (hasSelection: boolean) => void;
   onDoubleShift: () => void;
 }
 
@@ -55,9 +61,12 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
       placeholderClassName = 'px-4 sm:px-5 py-3',
       className = '',
       minHeightPx = 92,
+      initialHeightPx,
+      resizable = false,
       autoGrow = false,
       onChangeHtml,
       onDetectedFontChange,
+      onSelectionChange,
       onDoubleShift,
     },
     ref
@@ -66,10 +75,20 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
     const savedRangeRef = useRef<Range | null>(null);
     const pendingTypingFontRef = useRef<string | null>(null);
     const lastEmittedHtmlRef = useRef<string>(richHtml);
+    const lastHasSelectionRef = useRef<boolean>(false);
     const activeFontRef = useRef<string>(activeFont);
     activeFontRef.current = activeFont;
     const onDoubleShiftRef = useRef(onDoubleShift);
     onDoubleShiftRef.current = onDoubleShift;
+    const onSelectionChangeRef = useRef(onSelectionChange);
+    onSelectionChangeRef.current = onSelectionChange;
+
+    const notifySelectionState = (hasSelection: boolean) => {
+      if (lastHasSelectionRef.current !== hasSelection) {
+        lastHasSelectionRef.current = hasSelection;
+        onSelectionChangeRef.current?.(hasSelection);
+      }
+    };
 
     const doubleShiftRef = useRef(
       createDoubleShiftDetector(() => {
@@ -119,6 +138,9 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
         sel.addRange(nextRange);
       }
       savedRangeRef.current = nextRange.cloneRange();
+      const hasSel =
+        !nextRange.collapsed && cleanComposedArabicText(nextRange.toString()).length > 0;
+      notifySelectionState(hasSel);
       if (emitChange) {
         const clean = sanitizeRichHtml(root.innerHTML);
         lastEmittedHtmlRef.current = clean;
@@ -126,7 +148,7 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
       }
     };
 
-    // Initialize DOM on mount
+    // Initialize DOM and initial vertical box height once on mount (preserving subsequent user drag-resizes)
     useEffect(() => {
       const root = editorRef.current;
       if (!root) return;
@@ -134,6 +156,9 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
       const sanitized = sanitizeRichHtml(richHtml);
       root.innerHTML = sanitized;
       lastEmittedHtmlRef.current = sanitized;
+      if (!autoGrow && initialHeightPx) {
+        root.style.height = `${initialHeightPx}px`;
+      }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -147,6 +172,7 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
         root.innerHTML = sanitized;
         lastEmittedHtmlRef.current = sanitized;
         savedRangeRef.current = null;
+        notifySelectionState(false);
       }
     }, [richHtml]);
 
@@ -157,17 +183,24 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
       root.style.minHeight = `${minHeightPx}px`;
     }, [richHtml, fontSize, autoGrow, minHeightPx]);
 
-    // Track cursor movement inside editor to report font under caret
+    // Track cursor & highlight movement inside editor to update active font and Copy button state
     useEffect(() => {
       const handleSelectionChange = () => {
         const root = editorRef.current;
         const sel = window.getSelection();
-        if (!root || !sel || sel.rangeCount === 0) return;
+        if (!root || !sel || sel.rangeCount === 0) {
+          notifySelectionState(false);
+          return;
+        }
         const range = sel.getRangeAt(0);
         if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) {
+          notifySelectionState(false);
           return;
         }
         savedRangeRef.current = range.cloneRange();
+        const hasSel = !range.collapsed && cleanComposedArabicText(range.toString()).length > 0;
+        notifySelectionState(hasSel);
+
         if (pendingTypingFontRef.current) return;
         const detected = getFontFamilyAtNode(range.startContainer, root);
         if (detected && onDetectedFontChange && detected !== activeFontRef.current) {
@@ -244,6 +277,15 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
             root.focus();
             setCaretAndSync(range, false);
           }
+        },
+        copySelection: async () => {
+          const root = editorRef.current;
+          if (!root) return false;
+          const range = getRestorableRange();
+          if (!range || range.collapsed) return false;
+          const { html, plain } = extractSelectedHtmlAndPlain(range, root);
+          if (!cleanComposedArabicText(plain)) return false;
+          return copyRichAndPlainText(html, plain);
         },
       }),
       []
@@ -413,7 +455,9 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
             fontSize: `${fontSize}px`,
             minHeight: `${minHeightPx}px`,
           }}
-          className={`w-full outline-none whitespace-pre-wrap break-words ${className}`}
+          className={`w-full outline-none whitespace-pre-wrap break-words ${
+            resizable ? 'resize-y overflow-y-auto' : ''
+          } ${className}`}
         />
       </div>
     );
