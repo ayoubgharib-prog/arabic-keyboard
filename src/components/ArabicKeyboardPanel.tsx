@@ -35,12 +35,12 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
         aria-label={keyDef.title}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => onInsert(keyDef.arabic)}
-        className="wall-key group flex flex-col items-center justify-center min-w-[42px] h-[46px] px-2 rounded-lg select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        className="wood-key group flex flex-col items-center justify-center min-w-[42px] h-[46px] px-2 rounded-lg select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         {showLatinLabels && (
           <span
             dir="ltr"
-            className="font-mono-code text-[9.5px] leading-none text-[var(--muted)] group-hover:text-[var(--ink)] mb-0.5 h-[10px]"
+            className="font-mono-code text-[9.5px] leading-none text-[#686d78] group-hover:text-[#1e1f24] dark:text-[#b3aa9b] dark:group-hover:text-white mb-0.5 h-[10px]"
           >
             {keyDef.latin || ''}
           </span>
@@ -53,9 +53,9 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
   };
 
   return (
-    <div className="wall-deck rounded-2xl p-3 sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--hairline)]">
-        <span className="text-xs sm:text-sm font-semibold text-[var(--ink)]">
+    <div className="wood-keyboard relative z-10">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/12">
+        <span className="text-xs sm:text-sm font-semibold text-[#f3eee4]">
           لوحة المفاتيح العربية البصرية
         </span>
 
@@ -65,8 +65,8 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
             onClick={() => setShowLatinLabels((prev) => !prev)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showLatinLabels
-                ? 'wall-key'
-                : 'bg-transparent text-[var(--muted)] border border-transparent hover:text-[var(--ink)]'
+                ? 'bg-white/15 text-white border border-white/20 hover:bg-white/20'
+                : 'bg-transparent text-[#c9bfb0] border border-transparent hover:text-white hover:bg-white/8'
             }`}
           >
             {showLatinLabels ? 'إخفاء المقابل الإنجليزي' : 'إظهار المقابل الإنجليزي'}
@@ -77,8 +77,8 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
             onClick={() => setShowNumeralsAndExtended((prev) => !prev)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showNumeralsAndExtended
-                ? 'wall-key'
-                : 'bg-transparent text-[var(--muted)] border border-transparent hover:text-[var(--ink)]'
+                ? 'bg-white/15 text-white border border-white/20 hover:bg-white/20'
+                : 'bg-transparent text-[#c9bfb0] border border-transparent hover:text-white hover:bg-white/8'
             }`}
           >
             {showNumeralsAndExtended ? 'إخفاء الأرقام وعلامات الترقيم' : 'إظهار الأرقام وعلامات الترقيم'}
@@ -93,18 +93,18 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
           </div>
         ))}
 
-        <div className="pt-2 mt-0.5 border-t border-[var(--hairline)] flex flex-wrap justify-center gap-2.5">
+        <div className="pt-2 mt-0.5 border-t border-white/10 flex flex-wrap justify-center gap-2.5">
           <div className="flex flex-wrap justify-center gap-1.5">
             {HARAKAT_KEYS.map(renderKey)}
           </div>
-          <div className="w-px bg-[var(--hairline)] hidden xl:block" aria-hidden="true" />
+          <div className="w-px bg-white/10 hidden xl:block" aria-hidden="true" />
           <div className="flex flex-wrap justify-center gap-1.5">
             {SPECIAL_FORMS_KEYS.map(renderKey)}
           </div>
         </div>
 
         {showNumeralsAndExtended && (
-          <div className="pt-2 mt-0.5 border-t border-[var(--hairline)] flex flex-col gap-1.5">
+          <div className="pt-2 mt-0.5 border-t border-white/10 flex flex-col gap-1.5">
             <div className="flex flex-wrap justify-center gap-1.5">
               {PUNCTUATION_AND_EXTENDED_KEYS.map(renderKey)}
             </div>
@@ -114,12 +114,12 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
           </div>
         )}
 
-        <div className="pt-2 mt-0.5 border-t border-[var(--hairline)] flex flex-wrap items-center justify-center gap-2">
+        <div className="pt-2 mt-0.5 border-t border-white/10 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onEnter}
-            className="wall-key h-9 px-5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            className="wood-key wood-key-wide h-9 px-5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
           >
             سطر جديد
           </button>
@@ -128,7 +128,7 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onSpace}
-            className="wall-key h-9 flex-1 min-w-[160px] max-w-[360px] rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer"
+            className="wood-key wood-key-wide h-9 flex-1 min-w-[160px] max-w-[360px] rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer"
           >
             مسافة
           </button>
@@ -137,7 +137,7 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={onBackspace}
-            className="wall-key h-9 px-5 rounded-lg text-xs font-semibold !text-rose-800 dark:!text-rose-300 whitespace-nowrap shrink-0 cursor-pointer"
+            className="wood-key wood-key-wide h-9 px-5 rounded-lg text-xs font-semibold !text-rose-800 dark:!text-rose-300 whitespace-nowrap shrink-0 cursor-pointer"
           >
             مسح حرف
           </button>

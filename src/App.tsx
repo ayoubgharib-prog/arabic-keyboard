@@ -298,8 +298,9 @@ export function App() {
           )}
 
           {/* Unified Page Top Bar & Text Display Area (no overflow-hidden so FontPickerDropdown can float freely) */}
-          <div className="wall-card rounded-2xl mb-3 focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-0">
-            <header className="rounded-t-2xl px-3 sm:px-5 py-2.5 bg-[var(--panel-alt)] border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2.5">
+          <div className="wood-frame relative z-20 mb-4">
+            <div className="wood-frame-inner focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-0">
+              <header className="rounded-t-[13px] px-3 sm:px-5 py-2.5 bg-[var(--panel-alt)] border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <a
                   href="#workspace"
@@ -496,7 +497,7 @@ export function App() {
               className="px-4 sm:px-5 py-3 bg-[var(--panel)] text-[var(--ink)] leading-relaxed"
             />
 
-            <div className="rounded-b-2xl px-3 sm:px-5 py-1.5 border-t border-[var(--hairline)] bg-[var(--panel-alt)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+            <div className="rounded-b-[13px] px-3 sm:px-5 py-1.5 border-t border-[var(--hairline)] bg-[var(--panel-alt)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
               <div className="inline-flex items-center p-0.5 bg-[var(--deck)] rounded-lg gap-0.5">
                 <button
                   type="button"
@@ -557,6 +558,7 @@ export function App() {
                 )}
                 <span className="hidden md:inline">اضغط Shift مرتين للتبديل بين العربية والإنجليزية</span>
               </div>
+            </div>
             </div>
           </div>
 
