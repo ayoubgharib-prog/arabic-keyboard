@@ -304,7 +304,7 @@ export function App() {
                 <a
                   href="#workspace"
                   dir="ltr"
-                  className="font-brand text-[var(--wood-text)] dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
+                  className="font-brand brand-gradient dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
                 >
                   ArabiType
                 </a>
