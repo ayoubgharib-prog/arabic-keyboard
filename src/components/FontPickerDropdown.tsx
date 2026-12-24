@@ -94,7 +94,7 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
         title="اختر خط الكتابة من مكتبة Google Fonts"
         aria-label="اختر خط الكتابة"
         aria-expanded={isOpen}
-        className={`inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+        className={`inline-flex items-center gap-1.5 rounded-lg bg-[var(--key)] border border-[var(--hairline)] text-[var(--ink)] hover:brightness-97 dark:hover:brightness-110 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
           compact ? 'px-2.5 py-1.5 text-xs' : 'px-2.5 py-1.5 text-xs'
         }`}
       >
@@ -105,7 +105,7 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
           strokeWidth={1.9}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0"
+          className="w-3.5 h-3.5 text-[var(--accent)] shrink-0"
           aria-hidden="true"
         >
           <path d="M4 20h4" />
@@ -139,11 +139,11 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
         <div
           className={`absolute ${
             alignSide === 'left' ? 'left-0' : 'right-0'
-          } mt-2 w-[min(360px,calc(100vw-24px))] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl z-[80] overflow-hidden`}
+          } mt-2 w-[min(360px,calc(100vw-24px))] wall-card rounded-2xl z-[80] overflow-hidden`}
           role="dialog"
           aria-label="مكتبة الخطوط العربية"
         >
-          <div className="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2.5 bg-slate-50/70 dark:bg-slate-800/50">
+          <div className="p-3 border-b border-[var(--hairline)] space-y-2.5 bg-[var(--panel-alt)]">
             <div className="relative">
               <input
                 ref={searchInputRef}
@@ -153,11 +153,11 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ابحث عن خط (مثل: رقعة، أميري، Vibes، Cairo)..."
-                className="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 outline-none focus:border-blue-600 dark:focus:border-blue-400"
+                className="w-full px-3 py-2 text-xs rounded-lg bg-[var(--key)] border border-[var(--hairline)] text-[var(--ink)] placeholder:text-[var(--muted)] outline-none focus:border-[var(--accent)]"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 p-0.5 bg-slate-200/70 dark:bg-slate-800 rounded-lg">
+            <div className="flex flex-wrap items-center gap-1 p-0.5 bg-[var(--deck)] rounded-lg">
               {FONT_CATEGORIES.map((cat) => (
                 <button
                   key={cat.id}
@@ -166,8 +166,8 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
                   onClick={() => setCategory(cat.id)}
                   className={`flex-1 px-2 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     category === cat.id
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {cat.label}
@@ -176,9 +176,9 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
             </div>
           </div>
 
-          <div className="max-h-[280px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
+          <div className="max-h-[280px] overflow-y-auto divide-y divide-[var(--hairline)]">
             {filteredFonts.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              <div className="px-4 py-6 text-center text-xs text-[var(--muted)]">
                 لا توجد نتائج مطابقة في القائمة المدمجة.
               </div>
             ) : (
@@ -192,32 +192,32 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
                     onClick={() => handleChoose(font.family, font.weights)}
                     className={`w-full px-3.5 py-2.5 text-right flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-blue-50/90 dark:bg-blue-950/50'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                        ? 'bg-[var(--accent)]/12'
+                        : 'hover:bg-black/4 dark:hover:bg-white/5'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                        <span className="text-xs font-semibold text-[var(--ink)] truncate">
                           {font.arabicName}
                         </span>
                         <span
                           dir="ltr"
-                          className="text-[10px] text-slate-400 dark:text-slate-500 font-mono-code shrink-0"
+                          className="text-[10px] text-[var(--muted)] font-mono-code shrink-0"
                         >
                           {font.family}
                         </span>
                       </div>
                       <p
                         dir="rtl"
-                        className="text-base text-slate-700 dark:text-slate-200 truncate leading-snug"
+                        className="text-base text-[var(--ink)]/90 truncate leading-snug"
                         style={{ fontFamily: `"${font.family}", var(--font-sans)` }}
                       >
                         {font.sample}
                       </p>
                     </div>
                     {isSelected && (
-                      <CheckIcon className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />
+                      <CheckIcon className="w-4 h-4 text-[var(--accent)] shrink-0" />
                     )}
                   </button>
                 );
@@ -226,19 +226,19 @@ export const FontPickerDropdown: React.FC<FontPickerDropdownProps> = ({
           </div>
 
           {canLoadCustomGoogleFont && (
-            <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70">
+            <div className="p-2.5 border-t border-[var(--hairline)] bg-[var(--panel-alt)]">
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleChoose(trimmedQuery)}
-                className="w-full px-3 py-2 rounded-lg text-xs font-semibold bg-blue-800 dark:bg-blue-700 text-white hover:bg-blue-900 dark:hover:bg-blue-600 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-lg text-xs font-semibold wall-btn-primary cursor-pointer"
               >
                 تحميل وتطبيق «{trimmedQuery}» من Google Fonts
               </button>
             </div>
           )}
 
-          <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900 text-[10.5px] text-slate-500 dark:text-slate-400">
+          <div className="px-3 py-2 border-t border-[var(--hairline)] bg-[var(--panel-alt)] text-[10.5px] text-[var(--muted)]">
             ظلّل أي جزء من النص واختر خطاً لتغييره وحده، أو اختر خطاً ثم اكتب به مباشرة.
           </div>
         </div>

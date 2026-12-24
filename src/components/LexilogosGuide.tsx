@@ -54,25 +54,25 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
   const convertedPreview = transliterateLatinString(latinSample);
 
   const renderGroup = (title: string, rows: RuleRow[]) => (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-      <div className="px-4 py-3 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+    <div className="wall-card rounded-xl overflow-hidden">
+      <div className="px-4 py-3 bg-[var(--panel-alt)] border-b border-[var(--hairline)]">
+        <h3 className="text-sm font-semibold text-[var(--ink)]">{title}</h3>
       </div>
-      <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+      <div className="divide-y divide-[var(--hairline)]">
         {rows.map((row, idx) => (
           <div
             key={idx}
             className="px-4 py-2.5 flex items-center justify-between gap-4 text-sm"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="text-base font-semibold text-rose-900 dark:text-rose-300 shrink-0">
+              <span className="text-base font-semibold text-rose-900 dark:text-[#f5c78b] shrink-0">
                 {row.arabic}
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 truncate">{row.note}</span>
+              <span className="text-xs text-[var(--muted)] truncate">{row.note}</span>
             </div>
             <span
               dir="ltr"
-              className="font-mono-code text-xs font-medium text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md shrink-0"
+              className="font-mono-code text-xs font-medium text-[var(--ink)] bg-[var(--panel-alt)] border border-[var(--hairline)] px-2 py-1 rounded-md shrink-0"
             >
               {row.latin}
             </span>
@@ -83,12 +83,14 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
   );
 
   return (
-    <section id="shortcuts-guide" className="py-12 border-t border-slate-200 dark:border-slate-800">
+    <section id="shortcuts-guide" className="py-12 border-t border-[var(--hairline)]">
       <div className="max-w-2xl mb-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
-          دليل التحويل من الإنجليزية إلى العربية
-        </h2>
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+        <div className="inline-block px-3.5 py-1.5 rounded-lg wall-card mb-2.5">
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--ink)]">
+            دليل التحويل من الإنجليزية إلى العربية
+          </h2>
+        </div>
+        <p className="text-sm sm:text-base text-[var(--ink)]/80 leading-relaxed pr-1">
           يعتمد المحرر وإضافة المتصفح نفس قواعد Lexilogos القياسية لترجمة الحروف الإنجليزية مباشرة إلى مقابلها بالعربية دون الحاجة لتثبيت لوحة مفاتيح في نظام التشغيل.
         </p>
       </div>
@@ -100,13 +102,13 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
         {renderGroup('الحروف الإضافية للأصوات الأجنبية', EXTENDED_RULES)}
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6">
+      <div className="wall-card rounded-xl p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-semibold text-[var(--ink)]">
               محوّل النصوص السريع
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-[var(--muted)] mt-0.5">
               ألصق نصاً مكتوباً بالحروف اللاتينية لتحويله دفعة واحدة إلى العربية
             </p>
           </div>
@@ -114,7 +116,7 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
             type="button"
             onClick={() => onSendToEditor(convertedPreview)}
             disabled={!convertedPreview.trim()}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-blue-700 text-white hover:bg-slate-800 dark:hover:bg-blue-600 disabled:opacity-40 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-lg wall-btn-primary disabled:opacity-40 whitespace-nowrap shrink-0 cursor-pointer"
           >
             إدراج النتيجة في المحرر
           </button>
@@ -122,7 +124,7 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="latin-batch-input" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            <label htmlFor="latin-batch-input" className="block text-xs font-medium text-[var(--muted)] mb-1.5">
               النص بالرموز الإنجليزية
             </label>
             <textarea
@@ -132,15 +134,15 @@ export const LexilogosGuide: React.FC<LexilogosGuideProps> = ({ onSendToEditor }
               data-arabic-kb-native="true"
               value={latinSample}
               onChange={(e) => setLatinSample(e.target.value)}
-              className="w-full font-mono-code text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-700 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-colors resize-none"
+              className="w-full font-mono-code text-sm rounded-lg border border-[var(--hairline)] bg-[var(--panel-alt)] px-3 py-2.5 text-[var(--ink)] outline-none focus:border-[var(--accent)] transition-colors resize-none"
             />
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+            <span className="block text-xs font-medium text-[var(--muted)] mb-1.5">
               النتيجة بالعربية
             </span>
-            <div className="w-full min-h-[86px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950 px-3.5 py-2.5 text-base text-slate-900 dark:text-slate-100 leading-relaxed">
+            <div className="w-full min-h-[86px] rounded-lg border border-[var(--hairline)] bg-[var(--panel-alt)] px-3.5 py-2.5 text-base text-[var(--ink)] leading-relaxed">
               {convertedPreview || 'تظهر الترجمة العربية هنا'}
             </div>
           </div>

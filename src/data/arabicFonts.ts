@@ -270,7 +270,7 @@ export const ARABIC_FONTS_CATALOG: ArabicFontDef[] = [
   },
 ];
 
-const loadedFamilies = new Set<string>(['IBM Plex Sans Arabic', 'JetBrains Mono', 'Outfit']);
+const loadedFamilies = new Set<string>(['IBM Plex Sans Arabic', 'JetBrains Mono', 'Outfit', 'Aref Ruqaa']);
 let catalogPreloaded = false;
 
 export function buildFontCssValue(family: string): string {

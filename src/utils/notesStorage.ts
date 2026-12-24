@@ -1,4 +1,16 @@
-export type NoteColor = 'amber' | 'sky' | 'emerald' | 'rose';
+export type NoteColor = 'amber' | 'rose' | 'sky' | 'emerald' | 'peach' | 'lavender';
+
+export const NOTE_COLOR_META: Record<
+  NoteColor,
+  { hex: string; label: string }
+> = {
+  amber: { hex: '#ffe866', label: 'أصفر ورقي' },
+  rose: { hex: '#ff9ec0', label: 'وردي' },
+  sky: { hex: '#9fdcff', label: 'سماوي' },
+  emerald: { hex: '#b9ef8f', label: 'أخضر نعناعي' },
+  peach: { hex: '#ffbd70', label: 'خوخي' },
+  lavender: { hex: '#d3b8ff', label: 'بنفسجي' },
+};
 
 export interface ArabicNote {
   id: string;

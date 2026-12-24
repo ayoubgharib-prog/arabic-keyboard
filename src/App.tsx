@@ -5,10 +5,8 @@ import {
   CopyIcon,
   ExpandFullscreenIcon,
   GoogleSearchIcon,
-  MoonIcon,
   SaveNoteIcon,
   SelectAllIcon,
-  SunIcon,
   TrashIcon,
   UndoArrowIcon,
   ZoomInIcon,
@@ -19,6 +17,7 @@ import { LexilogosGuide } from './components/LexilogosGuide';
 import { RichArabicEditor, RichArabicEditorHandle } from './components/RichArabicEditor';
 import { SaveNoteDialog } from './components/SaveNoteDialog';
 import { StickyNotesSection } from './components/StickyNotesSection';
+import { WallBackdrop } from './components/WallBackdrop';
 import { WordA4EditorModal } from './components/WordA4EditorModal';
 import { DEFAULT_FONT_FAMILY } from './data/arabicFonts';
 import { downloadExtensionZip } from './extension/extensionFiles';
@@ -284,19 +283,23 @@ export function App() {
   const wordCount = cleanText.trim() ? cleanText.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="min-h-screen flex flex-col app-gradient-bg text-slate-900 dark:text-slate-100 transition-colors">
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-3 sm:px-6">
+    <div className="min-h-screen flex flex-col relative text-[var(--ink)] transition-colors">
+      <WallBackdrop
+        pageTheme={pageTheme}
+        onToggleTheme={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+      />
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-3 sm:px-6 pb-16">
         {/* Main Editor & Virtual Keyboard Workspace (Unified Page Bar + Editor + Keyboard fit together above the fold) */}
         <section id="workspace" className="pt-3 pb-6 sm:pt-4 sm:pb-8">
           {downloadMessage && (
-            <div className="mb-3 px-4 py-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs sm:text-sm text-blue-900 dark:text-blue-200">
+            <div className="mb-3 px-4 py-2.5 rounded-lg wall-card text-xs sm:text-sm text-[var(--accent)] font-medium">
               {downloadMessage}
             </div>
           )}
 
           {/* Unified Page Top Bar & Text Display Area (no overflow-hidden so FontPickerDropdown can float freely) */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl mb-3 transition-colors shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <header className="rounded-t-xl px-3 sm:px-5 py-2.5 bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="wall-card rounded-2xl mb-3 focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-0">
+            <header className="rounded-t-2xl px-3 sm:px-5 py-2.5 bg-[var(--panel-alt)] border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <a
                   href="#workspace"
@@ -306,7 +309,7 @@ export function App() {
                   ArabiType
                 </a>
 
-                <span className="h-5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:inline-block" aria-hidden="true" />
+                <span className="h-5 w-px bg-[var(--hairline)] hidden sm:inline-block" aria-hidden="true" />
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -316,10 +319,10 @@ export function App() {
                     disabled={!hasMainSelection}
                     title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
                     aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
-                    className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                    className={`p-2 rounded-lg disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
                       copyStatus === 'copied'
-                        ? 'bg-emerald-600 hover:bg-emerald-700'
-                        : 'bg-blue-800 dark:bg-blue-700 hover:bg-blue-900 dark:hover:bg-blue-600'
+                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600'
+                        : 'wall-btn-primary'
                     }`}
                   >
                     {copyStatus === 'copied' ? (
@@ -335,7 +338,7 @@ export function App() {
                     disabled={!plainText}
                     title="تحديد الكل"
                     aria-label="تحديد الكل"
-                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wall-key disabled:opacity-40 shrink-0 cursor-pointer"
                   >
                     <SelectAllIcon className="w-4 h-4" />
                   </button>
@@ -346,7 +349,7 @@ export function App() {
                       rel="noopener noreferrer"
                       title="البحث في غوغل"
                       aria-label="البحث في غوغل"
-                      className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 inline-flex items-center justify-center cursor-pointer"
+                      className="p-2 rounded-lg wall-key shrink-0 inline-flex items-center justify-center cursor-pointer"
                     >
                       <GoogleSearchIcon className="w-4 h-4" />
                     </a>
@@ -356,7 +359,7 @@ export function App() {
                       disabled
                       title="البحث في غوغل"
                       aria-label="البحث في غوغل"
-                      className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 opacity-40 transition-colors shrink-0 inline-flex items-center justify-center"
+                      className="p-2 rounded-lg wall-key opacity-40 shrink-0 inline-flex items-center justify-center"
                     >
                       <GoogleSearchIcon className="w-4 h-4" />
                     </button>
@@ -367,7 +370,7 @@ export function App() {
                     disabled={history.length === 0}
                     title="تراجع"
                     aria-label="تراجع"
-                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wall-key disabled:opacity-40 shrink-0 cursor-pointer"
                   >
                     <UndoArrowIcon className="w-4 h-4" />
                   </button>
@@ -377,7 +380,7 @@ export function App() {
                     disabled={!plainText}
                     title="حذف النص"
                     aria-label="حذف النص"
-                    className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wall-key !text-rose-700 dark:!text-rose-400 disabled:opacity-40 shrink-0 cursor-pointer"
                   >
                     <TrashIcon className="w-4 h-4" />
                   </button>
@@ -399,10 +402,10 @@ export function App() {
                         ? 'تحديث الملاحظة'
                         : 'حفظ كملاحظة'
                     }
-                    className={`p-2 rounded-lg border disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                    className={`p-2 rounded-lg disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
                       saveStatus === 'saved'
-                        ? 'bg-emerald-600 border-emerald-600 text-white'
-                        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                        ? 'bg-emerald-600 border border-emerald-600 text-white'
+                        : 'wall-key'
                     }`}
                   >
                     {saveStatus === 'saved' ? (
@@ -416,7 +419,7 @@ export function App() {
                     onClick={() => setIsA4Mode(true)}
                     title="تكبير · ورقة A4"
                     aria-label="تكبير · ورقة A4"
-                    className="p-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wall-btn-primary shrink-0 cursor-pointer"
                   >
                     <ExpandFullscreenIcon className="w-4 h-4" />
                   </button>
@@ -438,7 +441,7 @@ export function App() {
                     onClick={() => setFontSize((s) => Math.min(34, s + 2))}
                     title="تكبير الخط"
                     aria-label="تكبير الخط"
-                    className="p-1.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    className="p-1.5 rounded-md wall-key cursor-pointer"
                   >
                     <ZoomInIcon className="w-4 h-4" />
                   </button>
@@ -447,13 +450,13 @@ export function App() {
                     onClick={() => setFontSize((s) => Math.max(16, s - 2))}
                     title="تصغير الخط"
                     aria-label="تصغير الخط"
-                    className="p-1.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+                    className="p-1.5 rounded-md wall-key cursor-pointer"
                   >
                     <ZoomOutIcon className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--muted)] tabular-nums whitespace-nowrap shrink-0">
                   <span>{wordCount} كلمة</span>
                   <span aria-hidden="true">·</span>
                   <span>{charCount} حرف</span>
@@ -461,22 +464,8 @@ export function App() {
 
                 <button
                   type="button"
-                  onClick={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-                  title={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
-                  aria-label={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
-                  className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
-                >
-                  {pageTheme === 'dark' ? (
-                    <SunIcon className="w-4 h-4" />
-                  ) : (
-                    <MoonIcon className="w-4 h-4" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
                   onClick={handleDownloadExtension}
-                  className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-800 dark:bg-blue-700 rounded-lg hover:bg-blue-900 dark:hover:bg-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold rounded-lg wall-btn-primary whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   تحميل الإضافة
                 </button>
@@ -504,18 +493,18 @@ export function App() {
                   ? 'ابدأ الكتابة بحروف لوحة المفاتيح الإنجليزية (مثل: alslam gleykm) أو اضغط على الحروف أدناه — يمكنك اختيار خط مختلف لأي كلمة...'
                   : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى التحويل العربي...'
               }
-              className="px-4 sm:px-5 py-3 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 leading-relaxed"
+              className="px-4 sm:px-5 py-3 bg-[var(--panel)] text-[var(--ink)] leading-relaxed"
             />
 
-            <div className="rounded-b-xl px-3 sm:px-5 py-1.5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <div className="inline-flex items-center p-0.5 bg-slate-200/75 dark:bg-slate-800 rounded-lg gap-0.5">
+            <div className="rounded-b-2xl px-3 sm:px-5 py-1.5 border-t border-[var(--hairline)] bg-[var(--panel-alt)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+              <div className="inline-flex items-center p-0.5 bg-[var(--deck)] rounded-lg gap-0.5">
                 <button
                   type="button"
                   onClick={() => setTypingMode('transliterate')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     typingMode === 'transliterate'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   تحويل الإنجليزية
@@ -525,8 +514,8 @@ export function App() {
                   onClick={() => setTypingMode('visual_only')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     typingMode === 'visual_only'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   الماوس فقط
@@ -536,8 +525,8 @@ export function App() {
                   onClick={() => setTypingMode('disabled')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     typingMode === 'disabled'
-                      ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   تعطيل التحويل
@@ -546,13 +535,13 @@ export function App() {
               <div className="flex flex-wrap items-center gap-3 text-[11px]">
                 {activeNote && (
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-blue-700 dark:text-blue-400 truncate max-w-[160px]">
+                    <span className="font-semibold text-[var(--accent)] truncate max-w-[160px]">
                       {activeNote.title}
                     </span>
                     <button
                       type="button"
                       onClick={handleSaveAsNewNote}
-                      className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                      className="text-[var(--ink)]/80 hover:text-[var(--ink)] underline underline-offset-2 cursor-pointer"
                     >
                       حفظ كجديدة
                     </button>
@@ -560,7 +549,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={handleStartNewNote}
-                      className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                      className="text-[var(--ink)]/80 hover:text-[var(--ink)] underline underline-offset-2 cursor-pointer"
                     >
                       ملاحظة جديدة
                     </button>
@@ -601,14 +590,14 @@ export function App() {
         />
 
         {/* Extension Download & Installation Instructions */}
-        <section id="install-extension" className="py-12 border-t border-slate-200 dark:border-slate-800">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 mb-8 border-b border-slate-200 dark:border-slate-800">
+        <section id="install-extension" className="py-12 border-t border-[var(--hairline)]">
+          <div className="wall-card rounded-2xl p-6 sm:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-8 mb-8 border-b border-[var(--hairline)]">
               <div className="max-w-2xl">
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+                <h2 className="text-2xl font-bold text-[var(--ink)] mb-2">
                   تحميل وتثبيت إضافة المتصفح
                 </h2>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
                   احصل على الإضافة الكاملة لمتصفحات Chrome و Edge و Brave لتعمل في كل المواقع بثلاثة أوضاع: لوحة مفاتيح بصرية بتصميم زجاجي عند الضغط على حقل النص، أو تحويل مباشر من الإنجليزية للعربية، أو تعطيل فوري.
                 </p>
               </div>
@@ -616,7 +605,7 @@ export function App() {
               <button
                 type="button"
                 onClick={handleDownloadExtension}
-                className="px-6 py-3 text-sm font-semibold text-white bg-blue-800 dark:bg-blue-700 rounded-xl hover:bg-blue-900 dark:hover:bg-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
+                className="px-6 py-3 text-sm font-semibold rounded-xl wall-btn-primary whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
               >
                 تحميل حزمة الإضافة (.zip)
               </button>
@@ -624,27 +613,27 @@ export function App() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div>
-                <div className="font-mono-code text-xs font-semibold text-blue-800 dark:text-blue-400 mb-1.5">
+                <div className="font-mono-code text-xs font-semibold text-[var(--accent)] mb-1.5">
                   01
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                <h3 className="text-sm font-bold text-[var(--ink)] mb-1.5">
                   تحميل وفك الضغط
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
                   اضغط على زر التحميل للحصول على ملف zip، ثم قم بفك الضغط عنه في مجلد ثابت على جهازك.
                 </p>
               </div>
 
               <div>
-                <div className="font-mono-code text-xs font-semibold text-blue-800 dark:text-blue-400 mb-1.5">
+                <div className="font-mono-code text-xs font-semibold text-[var(--accent)] mb-1.5">
                   02
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                <h3 className="text-sm font-bold text-[var(--ink)] mb-1.5">
                   فتح صفحة الإضافات
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
                   افتح تبويباً جديداً وانتقل إلى الرابط{' '}
-                  <span dir="ltr" className="font-mono-code text-slate-800 dark:text-slate-200">
+                  <span dir="ltr" className="font-mono-code text-[var(--ink)]">
                     chrome://extensions
                   </span>{' '}
                   وفعّل خيار وضع المطور في أعلى الصفحة.
@@ -652,25 +641,25 @@ export function App() {
               </div>
 
               <div>
-                <div className="font-mono-code text-xs font-semibold text-blue-800 dark:text-blue-400 mb-1.5">
+                <div className="font-mono-code text-xs font-semibold text-[var(--accent)] mb-1.5">
                   03
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                <h3 className="text-sm font-bold text-[var(--ink)] mb-1.5">
                   تحميل المجلد
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
                   اختر تحميل إضافة غير مضغوطة وحدد المجلد الذي استخرجته لتظهر الإضافة فوراً في شريط المتصفح.
                 </p>
               </div>
 
               <div>
-                <div className="font-mono-code text-xs font-semibold text-blue-800 dark:text-blue-400 mb-1.5">
+                <div className="font-mono-code text-xs font-semibold text-[var(--accent)] mb-1.5">
                   04
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                <h3 className="text-sm font-bold text-[var(--ink)] mb-1.5">
                   التبديل بين الأوضاع الثلاثة
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
                   من نافذة الإضافة اختر اللوحة الزجاجية البصرية، أو التحويل التلقائي المباشر، أو تعطيل الإضافة في أي وقت.
                 </p>
               </div>
@@ -679,8 +668,8 @@ export function App() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm py-6">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <footer className="border-t border-[var(--hairline)] bg-[var(--panel)]/85 backdrop-blur-xs py-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted)]">
           <span>ArabiType · نظام التحويل المتوافق مع Lexilogos</span>
           <span>نسخ النص [Ctrl + C] · لصق [Ctrl + V]</span>
         </div>
@@ -695,7 +684,6 @@ export function App() {
         transliterationEnabled={typingMode === 'transliterate'}
         canUndo={history.length > 0}
         pageTheme={pageTheme}
-        onTogglePageTheme={() => setPageTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
         onChangeHtml={handleChangeHtml}
         onChangeActiveFont={setActiveFont}
         onToggleTransliteration={() =>

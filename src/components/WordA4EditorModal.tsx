@@ -13,10 +13,8 @@ import {
   DiagonalCollapseIcon,
   DiagonalExpandIcon,
   ExitFullscreenIcon,
-  MoonIcon,
   SaveNoteIcon,
   SelectAllIcon,
-  SunIcon,
   TrashIcon,
   UndoArrowIcon,
   ZoomInIcon,
@@ -34,7 +32,6 @@ interface WordA4EditorModalProps {
   transliterationEnabled: boolean;
   canUndo: boolean;
   pageTheme: 'light' | 'dark';
-  onTogglePageTheme: () => void;
   onChangeHtml: (nextHtml: string) => void;
   onChangeActiveFont: (fontFamily: string) => void;
   onToggleTransliteration: () => void;
@@ -59,7 +56,6 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
   transliterationEnabled,
   canUndo,
   pageTheme,
-  onTogglePageTheme,
   onChangeHtml,
   onChangeActiveFont,
   onToggleTransliteration,
@@ -137,13 +133,13 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[#E8ECF2] dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+      className="fixed inset-0 z-50 flex flex-col bg-[#dcd5c9] dark:bg-[#1e1b18] text-[var(--ink)] transition-colors duration-300"
       role="dialog"
       aria-modal="true"
       aria-label="وضع ورقة A4 للكتابة"
     >
       {/* Top Document Bar */}
-      <header className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+      <header className="bg-[var(--panel)]/95 backdrop-blur-sm border-b border-[var(--hairline)] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <span
             dir="ltr"
@@ -151,19 +147,19 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
           >
             ArabiType
           </span>
-          <span className="h-4 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
-          <span className="text-sm font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
+          <span className="h-4 w-px bg-[var(--hairline)]" aria-hidden="true" />
+          <span className="text-sm font-bold text-[var(--ink)] whitespace-nowrap shrink-0">
             وضع ورقة A4
           </span>
           {activeNoteTitle && (
             <>
-              <span className="text-slate-400 dark:text-slate-600" aria-hidden="true">·</span>
-              <span className="text-xs sm:text-sm font-semibold text-blue-700 dark:text-blue-400 truncate max-w-[180px] sm:max-w-[260px]">
+              <span className="text-[var(--muted)]" aria-hidden="true">·</span>
+              <span className="text-xs sm:text-sm font-semibold text-[var(--accent)] truncate max-w-[180px] sm:max-w-[260px]">
                 {activeNoteTitle}
               </span>
             </>
           )}
-          <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+          <span className="text-xs text-[var(--muted)] tabular-nums whitespace-nowrap shrink-0">
             {wordCount} كلمة · {charCount} حرف
           </span>
         </div>
@@ -174,8 +170,8 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             onClick={onToggleTransliteration}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               transliterationEnabled
-                ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[var(--accent)]/12 text-[var(--accent)] border-[var(--accent)]/35'
+                : 'bg-[var(--key)] text-[var(--muted)] border-[var(--hairline)] hover:text-[var(--ink)]'
             }`}
           >
             {transliterationEnabled ? 'العربية (Shift ×2 للإنجليزية)' : 'الإنجليزية (Shift ×2 للعربية)'}
@@ -185,25 +181,11 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             <button
               type="button"
               onClick={() => setShowGlassKeyboard(true)}
-              className="px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+              className="px-3 py-1.5 text-xs font-semibold rounded-lg wall-key whitespace-nowrap shrink-0 cursor-pointer"
             >
               إظهار الكيبورد الزجاجي
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={onTogglePageTheme}
-            title={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
-            aria-label={pageTheme === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع المظلم'}
-            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
-          >
-            {pageTheme === 'dark' ? (
-              <SunIcon className="w-4 h-4" />
-            ) : (
-              <MoonIcon className="w-4 h-4" />
-            )}
-          </button>
 
           <FontPickerDropdown
             activeFont={activeFont}
@@ -220,7 +202,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
               onClick={() => onChangeFontSize(2)}
               title="تكبير الخط"
               aria-label="تكبير الخط"
-              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              className="p-2 rounded-lg wall-key cursor-pointer"
             >
               <ZoomInIcon className="w-4 h-4" />
             </button>
@@ -229,7 +211,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
               onClick={() => onChangeFontSize(-2)}
               title="تصغير الخط"
               aria-label="تصغير الخط"
-              className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              className="p-2 rounded-lg wall-key cursor-pointer"
             >
               <ZoomOutIcon className="w-4 h-4" />
             </button>
@@ -241,7 +223,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             disabled={!canUndo}
             title="تراجع"
             aria-label="تراجع"
-            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+            className="p-2 rounded-lg wall-key disabled:opacity-40 shrink-0 cursor-pointer"
           >
             <UndoArrowIcon className="w-4 h-4" />
           </button>
@@ -252,7 +234,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             disabled={!plainText}
             title="مسح الورقة"
             aria-label="مسح الورقة"
-            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+            className="p-2 rounded-lg wall-key !text-rose-700 dark:!text-rose-400 disabled:opacity-40 shrink-0 cursor-pointer"
           >
             <TrashIcon className="w-4 h-4" />
           </button>
@@ -275,10 +257,10 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                 ? 'تحديث الملاحظة'
                 : 'حفظ كملاحظة'
             }
-            className={`p-2 rounded-lg border disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+            className={`p-2 rounded-lg disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
               saveStatus === 'saved'
-                ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                ? 'bg-emerald-600 border border-emerald-600 text-white'
+                : 'wall-key'
             }`}
           >
             {saveStatus === 'saved' ? (
@@ -295,7 +277,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             disabled={!plainText}
             title="تحديد الكل"
             aria-label="تحديد الكل"
-            className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors shrink-0 cursor-pointer"
+            className="p-2 rounded-lg wall-key disabled:opacity-40 shrink-0 cursor-pointer"
           >
             <SelectAllIcon className="w-4 h-4" />
           </button>
@@ -310,10 +292,10 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             disabled={!hasSelection}
             title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
             aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
-            className={`p-2 rounded-lg text-white disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+            className={`p-2 rounded-lg disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
               copyStatus === 'copied'
-                ? 'bg-emerald-600 hover:bg-emerald-700'
-                : 'bg-blue-800 hover:bg-blue-900'
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600'
+                : 'wall-btn-primary'
             }`}
           >
             {copyStatus === 'copied' ? (
@@ -328,20 +310,20 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
             onClick={onClose}
             title="الرجوع للمحرر العادي"
             aria-label="الرجوع للمحرر العادي"
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0 cursor-pointer"
+            className="p-2 rounded-lg wall-key shrink-0 cursor-pointer"
           >
             <ExitFullscreenIcon className="w-4 h-4" />
           </button>
         </div>
       </header>
 
-      {/* Word-like A4 Sheet Scroll Workspace with minimal negative edge margins */}
+      {/* Word-like A4 Sheet Scroll Workspace */}
       <div
-        className={`flex-1 overflow-y-auto px-2 sm:px-4 pt-2 sm:pt-3 ${
-          showGlassKeyboard ? (isKeyboardExpanded ? 'pb-[390px]' : 'pb-[300px]') : 'pb-6'
+        className={`flex-1 overflow-y-auto px-2 sm:px-4 pt-3 sm:pt-4 ${
+          showGlassKeyboard ? (isKeyboardExpanded ? 'pb-[390px]' : 'pb-[300px]') : 'pb-12'
         }`}
       >
-        <div className="mx-auto w-full max-w-[1040px] min-h-[1123px] bg-white dark:bg-slate-900 border border-slate-300/80 dark:border-slate-800 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.14)] dark:shadow-[0_16px_44px_-12px_rgba(0,0,0,0.5)] rounded-sm px-4 sm:px-8 py-5 sm:py-7 transition-colors">
+        <div className="mx-auto w-full max-w-[1040px] min-h-[1123px] wall-card rounded-sm px-4 sm:px-8 py-5 sm:py-7">
           <RichArabicEditor
             ref={richEditorRef}
             richHtml={richHtml}
@@ -361,7 +343,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                 ? 'اكتب هنا مباشرة باستخدام لوحة المفاتيح الإنجليزية أو اللوحة البصرية — يمكنك تغيير الخط في أي وقت...'
                 : 'الكتابة الآن بالإنجليزية — اضغط Shift مرتين للعودة إلى العربية...'
             }
-            className="text-slate-900 dark:text-slate-100 leading-[1.85]"
+            className="text-[var(--ink)] leading-[1.85]"
           />
         </div>
       </div>
@@ -375,20 +357,20 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
               : 'bottom-4 left-1/2 -translate-x-1/2 w-[min(880px,calc(100vw-24px))] rounded-2xl p-3 sm:p-4'
           }`}
           style={{
-            backdropFilter: 'blur(26px) saturate(185%)',
-            WebkitBackdropFilter: 'blur(26px) saturate(185%)',
-            background: isDarkGlass ? 'rgba(15, 23, 42, 0.78)' : 'rgba(248, 250, 252, 0.76)',
+            backdropFilter: 'blur(26px) saturate(180%)',
+            WebkitBackdropFilter: 'blur(26px) saturate(180%)',
+            background: isDarkGlass ? 'rgba(36, 33, 29, 0.80)' : 'rgba(251, 249, 244, 0.78)',
             border: isDarkGlass
-              ? '1px solid rgba(255, 255, 255, 0.16)'
+              ? '1px solid rgba(243, 238, 228, 0.14)'
               : '1px solid rgba(255, 255, 255, 0.85)',
             boxShadow: isDarkGlass
-              ? '0 24px 60px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16)'
-              : '0 24px 60px -12px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+              ? '0 24px 60px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.10)'
+              : '0 24px 60px -12px rgba(40, 30, 20, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
           }}
         >
           <div
             className={`flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b ${
-              isDarkGlass ? 'border-white/10 text-slate-200' : 'border-slate-900/10 text-slate-800'
+              isDarkGlass ? 'border-white/10 text-[#f3eee4]' : 'border-[#2b2a33]/10 text-[#2b2a33]'
             }`}
           >
             <div className="flex items-center gap-2">
@@ -419,10 +401,10 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                 onClick={() => setShowExtraRow((prev) => !prev)}
                 className={`px-2.5 py-1 text-[11px] font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   showExtraRow
-                    ? 'bg-blue-700 text-white border-transparent'
+                    ? 'wall-btn-primary'
                     : isDarkGlass
-                    ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
-                    : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
+                    ? 'bg-white/10 text-[#f3eee4] border-white/15 hover:bg-white/15'
+                    : 'bg-white/70 text-[#2b2a33] border-[#2b2a33]/15 hover:bg-white'
                 }`}
               >
                 التشكيل والأرقام
@@ -435,8 +417,8 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                 aria-label={isKeyboardExpanded ? 'تصغير لوحة المفاتيح' : 'تكبير لوحة المفاتيح لملء الشاشة'}
                 className={`p-1.5 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                   isDarkGlass
-                    ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
-                    : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
+                    ? 'bg-white/10 text-[#f3eee4] border-white/15 hover:bg-white/15'
+                    : 'bg-white/70 text-[#2b2a33] border-[#2b2a33]/15 hover:bg-white'
                 }`}
               >
                 {isKeyboardExpanded ? (
@@ -453,8 +435,8 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                 aria-label="إغلاق الكيبورد"
                 className={`p-1.5 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                   isDarkGlass
-                    ? 'bg-white/10 text-slate-200 border-white/15 hover:bg-white/15'
-                    : 'bg-white/70 text-slate-700 border-slate-300/60 hover:bg-white'
+                    ? 'bg-white/10 text-[#f3eee4] border-white/15 hover:bg-white/15'
+                    : 'bg-white/70 text-[#2b2a33] border-[#2b2a33]/15 hover:bg-white'
                 }`}
               >
                 <CloseIcon className="w-3.5 h-3.5" />
@@ -479,15 +461,15 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                           isKeyboardExpanded ? 'flex-1 min-w-[44px] h-[52px]' : 'min-w-[40px] h-[44px]'
                         } px-1.5 rounded-lg flex flex-col items-center justify-center transition-all duration-100 active:translate-y-px cursor-pointer ${
                           isDarkGlass
-                            ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-slate-100 shadow-[0_2px_6px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.12)]'
-                            : 'bg-white/75 hover:bg-white border border-white/90 text-slate-900 shadow-[0_2px_6px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.95)]'
+                            ? 'bg-white/10 hover:bg-white/18 border border-white/15 text-[#f3eee4] shadow-[0_2px_6px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.12)]'
+                            : 'bg-[#fffdf9]/85 hover:bg-white border border-white/90 text-[#2b2a33] shadow-[0_2px_6px_rgba(40,30,20,0.10),inset_0_1px_0_rgba(255,255,255,0.95)]'
                         }`}
                       >
                         {keyDef.latin && (
                           <span
                             dir="ltr"
                             className={`font-mono-code text-[9px] leading-none mb-0.5 ${
-                              isDarkGlass ? 'text-slate-400' : 'text-slate-500'
+                              isDarkGlass ? 'text-[#b3aa9b]' : 'text-[#6d665c]'
                             }`}
                           >
                             {keyDef.latin}
@@ -497,7 +479,7 @@ export const WordA4EditorModal: React.FC<WordA4EditorModalProps> = ({
                           className={`${
                             isKeyboardExpanded ? 'text-[19px]' : 'text-[17px]'
                           } leading-none font-semibold ${
-                            isDarkGlass ? 'text-white' : 'text-rose-900'
+                            isDarkGlass ? 'text-[#f5c78b]' : 'text-rose-900'
                           }`}
                         >
                           {glyph}

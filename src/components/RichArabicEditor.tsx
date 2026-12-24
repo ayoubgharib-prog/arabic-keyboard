@@ -419,7 +419,7 @@ export const RichArabicEditor = forwardRef<RichArabicEditorHandle, RichArabicEdi
           <div
             aria-hidden="true"
             dir="rtl"
-            className={`pointer-events-none select-none absolute inset-0 text-slate-400 dark:text-slate-500 text-sm sm:text-base leading-relaxed ${placeholderClassName}`}
+            className={`pointer-events-none select-none absolute inset-0 text-[var(--muted)] text-sm sm:text-base leading-relaxed ${placeholderClassName}`}
           >
             {placeholder}
           </div>

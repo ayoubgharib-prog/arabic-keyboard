@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { NoteColor } from '../utils/notesStorage';
+import { NOTE_COLOR_META, NoteColor } from '../utils/notesStorage';
 import { CloseIcon } from './EditorIcons';
 
 interface SaveNoteDialogProps {
@@ -11,12 +11,7 @@ interface SaveNoteDialogProps {
   onClose: () => void;
 }
 
-const COLOR_OPTIONS: { id: NoteColor; label: string; swatchClass: string }[] = [
-  { id: 'amber', label: 'أصفر ورقي', swatchClass: 'bg-amber-300 border-amber-500' },
-  { id: 'sky', label: 'سماوي', swatchClass: 'bg-sky-300 border-sky-500' },
-  { id: 'emerald', label: 'نعناعي', swatchClass: 'bg-emerald-300 border-emerald-500' },
-  { id: 'rose', label: 'وردي هادئ', swatchClass: 'bg-rose-300 border-rose-500' },
-];
+const COLOR_ORDER: NoteColor[] = ['amber', 'rose', 'sky', 'emerald', 'peach', 'lavender'];
 
 export const SaveNoteDialog: React.FC<SaveNoteDialogProps> = ({
   isOpen,
@@ -62,7 +57,7 @@ export const SaveNoteDialog: React.FC<SaveNoteDialogProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-label={mode === 'create' ? 'حفظ كملاحظة' : 'تعديل الملاحظة'}
@@ -71,17 +66,17 @@ export const SaveNoteDialog: React.FC<SaveNoteDialogProps> = ({
       <form
         onSubmit={handleSubmit}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-2xl text-slate-900 dark:text-slate-100"
+        className="w-full max-w-md wall-card rounded-2xl p-5"
       >
-        <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
-          <h3 className="text-base font-bold">
+        <div className="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-[var(--hairline)]">
+          <h3 className="text-base font-bold text-[var(--ink)]">
             {mode === 'create' ? 'حفظ الكتابة كملاحظة' : 'تعديل عنوان ولون الملاحظة'}
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="إغلاق"
-            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             <CloseIcon className="w-4 h-4" />
           </button>
@@ -90,7 +85,7 @@ export const SaveNoteDialog: React.FC<SaveNoteDialogProps> = ({
         <div className="mb-4">
           <label
             htmlFor="note-title-input"
-            className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+            className="block text-xs font-semibold text-[var(--ink)] mb-1.5"
           >
             اسم الملاحظة
           </label>
@@ -103,34 +98,34 @@ export const SaveNoteDialog: React.FC<SaveNoteDialogProps> = ({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={suggestedTitle}
-            className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:border-blue-600 dark:focus:border-blue-400 transition-colors"
+            className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[var(--panel-alt)] border border-[var(--hairline)] text-[var(--ink)] outline-none focus:border-[var(--accent)] transition-colors"
           />
-          <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mt-1.5 text-[11px] text-[var(--muted)]">
             اترك الاسم المقترح كما هو أو اكتب عنواناً مخصصاً للملاحظة.
           </p>
         </div>
 
         <div className="mb-5">
-          <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-            لون البطاقة
+          <span className="block text-xs font-semibold text-[var(--ink)] mb-2">
+            لون الورقة
           </span>
-          <div className="flex items-center gap-2.5">
-            {COLOR_OPTIONS.map((opt) => {
-              const selected = color === opt.id;
+          <div className="flex flex-wrap items-center gap-2.5">
+            {COLOR_ORDER.map((id) => {
+              const meta = NOTE_COLOR_META[id];
+              const selected = color === id;
               return (
                 <button
-                  key={opt.id}
+                  key={id}
                   type="button"
-                  onClick={() => setColor(opt.id)}
-                  title={opt.label}
-                  aria-label={opt.label}
+                  onClick={() => setColor(id)}
+                  title={meta.label}
+                  aria-label={meta.label}
                   aria-pressed={selected}
-                  className={`w-8 h-8 rounded-full border-2 transition-transform cursor-pointer ${
-                    opt.swatchClass
-                  } ${
+                  style={{ backgroundColor: meta.hex }}
+                  className={`w-8 h-8 rounded-full border-2 transition-transform cursor-pointer shadow-sm ${
                     selected
-                      ? 'scale-110 ring-2 ring-offset-2 ring-blue-600 dark:ring-blue-400 dark:ring-offset-slate-900'
-                      : 'opacity-80 hover:opacity-100'
+                      ? 'border-[var(--ink)] scale-115 ring-2 ring-offset-2 ring-[var(--accent)] ring-offset-[var(--panel)]'
+                      : 'border-black/15 opacity-85 hover:opacity-100 hover:scale-105'
                   }`}
                 />
               );
@@ -142,13 +137,13 @@ export const SaveNoteDialog: React.FC<SaveNoteDialogProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-lg wall-key cursor-pointer"
           >
             إلغاء
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-800 dark:bg-blue-700 text-white hover:bg-blue-900 dark:hover:bg-blue-600 transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold rounded-lg wall-btn-primary cursor-pointer"
           >
             {mode === 'create' ? 'حفظ الملاحظة' : 'حفظ التعديلات'}
           </button>
