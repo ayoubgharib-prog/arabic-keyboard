@@ -55,7 +55,7 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
   return (
     <div className="wood-keyboard relative z-10">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--wood-divider)]">
-        <span className="text-xs sm:text-sm font-semibold text-[var(--wood-text)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
+        <span className="text-xs sm:text-sm font-semibold text-[var(--wood-text)] dark:drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
           لوحة المفاتيح العربية البصرية
         </span>
 

@@ -304,7 +304,7 @@ export function App() {
                 <a
                   href="#workspace"
                   dir="ltr"
-                  className="font-brand text-[#fff8ee] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
+                  className="font-brand text-[var(--wood-text)] dark:drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
                 >
                   ArabiType
                 </a>
@@ -319,7 +319,7 @@ export function App() {
                     disabled={!hasMainSelection}
                     title={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
                     aria-label={copyStatus === 'copied' ? 'تم النسخ' : 'نسخ النص المظلل'}
-                    className={`p-2 rounded-lg disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                    className={`p-2 rounded-lg transition-colors shrink-0 cursor-pointer ${
                       copyStatus === 'copied'
                         ? 'bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600'
                         : 'wall-btn-primary'
@@ -338,7 +338,7 @@ export function App() {
                     disabled={!plainText}
                     title="تحديد الكل"
                     aria-label="تحديد الكل"
-                    className="p-2 rounded-lg wood-key disabled:opacity-45 shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wood-key shrink-0 cursor-pointer"
                   >
                     <SelectAllIcon className="w-4 h-4" />
                   </button>
@@ -359,7 +359,7 @@ export function App() {
                       disabled
                       title="البحث في غوغل"
                       aria-label="البحث في غوغل"
-                      className="p-2 rounded-lg wood-key opacity-45 shrink-0 inline-flex items-center justify-center"
+                      className="p-2 rounded-lg wood-key shrink-0 inline-flex items-center justify-center"
                     >
                       <GoogleSearchIcon className="w-4 h-4" />
                     </button>
@@ -370,7 +370,7 @@ export function App() {
                     disabled={history.length === 0}
                     title="تراجع"
                     aria-label="تراجع"
-                    className="p-2 rounded-lg wood-key disabled:opacity-45 shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wood-key shrink-0 cursor-pointer"
                   >
                     <UndoArrowIcon className="w-4 h-4" />
                   </button>
@@ -380,7 +380,7 @@ export function App() {
                     disabled={!plainText}
                     title="حذف النص"
                     aria-label="حذف النص"
-                    className="p-2 rounded-lg wood-key !text-rose-700 dark:!text-rose-400 disabled:opacity-45 shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wood-key !text-rose-700 dark:!text-rose-400 shrink-0 cursor-pointer"
                   >
                     <TrashIcon className="w-4 h-4" />
                   </button>
@@ -402,7 +402,7 @@ export function App() {
                         ? 'تحديث الملاحظة'
                         : 'حفظ كملاحظة'
                     }
-                    className={`p-2 rounded-lg disabled:opacity-45 transition-colors shrink-0 cursor-pointer ${
+                    className={`p-2 rounded-lg transition-colors shrink-0 cursor-pointer ${
                       saveStatus === 'saved'
                         ? 'bg-emerald-600 border border-emerald-600 text-white'
                         : 'wood-key'
