@@ -54,8 +54,8 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
 
   return (
     <div className="wood-keyboard relative z-10">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-white/12">
-        <span className="text-xs sm:text-sm font-semibold text-[#f3eee4]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--wood-divider)]">
+        <span className="text-xs sm:text-sm font-semibold text-[var(--wood-text)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
           لوحة المفاتيح العربية البصرية
         </span>
 
@@ -65,8 +65,8 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
             onClick={() => setShowLatinLabels((prev) => !prev)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showLatinLabels
-                ? 'bg-white/15 text-white border border-white/20 hover:bg-white/20'
-                : 'bg-transparent text-[#c9bfb0] border border-transparent hover:text-white hover:bg-white/8'
+                ? 'bg-[var(--wood-well)] text-[var(--wood-text)] border border-[var(--wood-divider)]'
+                : 'bg-transparent text-[var(--wood-text-muted)] border border-transparent hover:text-[var(--wood-text)] hover:bg-[var(--wood-well)]'
             }`}
           >
             {showLatinLabels ? 'إخفاء المقابل الإنجليزي' : 'إظهار المقابل الإنجليزي'}
@@ -77,8 +77,8 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
             onClick={() => setShowNumeralsAndExtended((prev) => !prev)}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showNumeralsAndExtended
-                ? 'bg-white/15 text-white border border-white/20 hover:bg-white/20'
-                : 'bg-transparent text-[#c9bfb0] border border-transparent hover:text-white hover:bg-white/8'
+                ? 'bg-[var(--wood-well)] text-[var(--wood-text)] border border-[var(--wood-divider)]'
+                : 'bg-transparent text-[var(--wood-text-muted)] border border-transparent hover:text-[var(--wood-text)] hover:bg-[var(--wood-well)]'
             }`}
           >
             {showNumeralsAndExtended ? 'إخفاء الأرقام وعلامات الترقيم' : 'إظهار الأرقام وعلامات الترقيم'}
@@ -93,18 +93,18 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
           </div>
         ))}
 
-        <div className="pt-2 mt-0.5 border-t border-white/10 flex flex-wrap justify-center gap-2.5">
+        <div className="pt-2 mt-0.5 border-t border-[var(--wood-divider)] flex flex-wrap justify-center gap-2.5">
           <div className="flex flex-wrap justify-center gap-1.5">
             {HARAKAT_KEYS.map(renderKey)}
           </div>
-          <div className="w-px bg-white/10 hidden xl:block" aria-hidden="true" />
+          <div className="w-px bg-[var(--wood-divider)] hidden xl:block" aria-hidden="true" />
           <div className="flex flex-wrap justify-center gap-1.5">
             {SPECIAL_FORMS_KEYS.map(renderKey)}
           </div>
         </div>
 
         {showNumeralsAndExtended && (
-          <div className="pt-2 mt-0.5 border-t border-white/10 flex flex-col gap-1.5">
+          <div className="pt-2 mt-0.5 border-t border-[var(--wood-divider)] flex flex-col gap-1.5">
             <div className="flex flex-wrap justify-center gap-1.5">
               {PUNCTUATION_AND_EXTENDED_KEYS.map(renderKey)}
             </div>
@@ -114,7 +114,7 @@ export const ArabicKeyboardPanel: React.FC<ArabicKeyboardPanelProps> = ({
           </div>
         )}
 
-        <div className="pt-2 mt-0.5 border-t border-white/10 flex flex-wrap items-center justify-center gap-2">
+        <div className="pt-2 mt-0.5 border-t border-[var(--wood-divider)] flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}

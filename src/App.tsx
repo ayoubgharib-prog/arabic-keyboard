@@ -298,19 +298,18 @@ export function App() {
           )}
 
           {/* Unified Page Top Bar & Text Display Area (no overflow-hidden so FontPickerDropdown can float freely) */}
-          <div className="wood-frame relative z-20 mb-4">
-            <div className="wood-frame-inner focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-0">
-              <header className="rounded-t-[13px] px-3 sm:px-5 py-2.5 bg-[var(--panel-alt)] border-b border-[var(--hairline)] flex flex-wrap items-center justify-between gap-2.5">
+          <div className="wood-editor-card relative z-20 mb-4 focus-within:outline-2 focus-within:outline-[var(--accent)] focus-within:outline-offset-0">
+            <header className="wood-bar-top px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
                 <a
                   href="#workspace"
                   dir="ltr"
-                  className="font-brand brand-gradient text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
+                  className="font-brand text-[#fff8ee] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] text-xl sm:text-2xl font-extrabold tracking-tight whitespace-nowrap shrink-0 select-none pl-1"
                 >
                   ArabiType
                 </a>
 
-                <span className="h-5 w-px bg-[var(--hairline)] hidden sm:inline-block" aria-hidden="true" />
+                <span className="h-5 w-px bg-[var(--wood-divider)] hidden sm:inline-block" aria-hidden="true" />
 
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -339,7 +338,7 @@ export function App() {
                     disabled={!plainText}
                     title="تحديد الكل"
                     aria-label="تحديد الكل"
-                    className="p-2 rounded-lg wall-key disabled:opacity-40 shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wood-key disabled:opacity-45 shrink-0 cursor-pointer"
                   >
                     <SelectAllIcon className="w-4 h-4" />
                   </button>
@@ -350,7 +349,7 @@ export function App() {
                       rel="noopener noreferrer"
                       title="البحث في غوغل"
                       aria-label="البحث في غوغل"
-                      className="p-2 rounded-lg wall-key shrink-0 inline-flex items-center justify-center cursor-pointer"
+                      className="p-2 rounded-lg wood-key shrink-0 inline-flex items-center justify-center cursor-pointer"
                     >
                       <GoogleSearchIcon className="w-4 h-4" />
                     </a>
@@ -360,7 +359,7 @@ export function App() {
                       disabled
                       title="البحث في غوغل"
                       aria-label="البحث في غوغل"
-                      className="p-2 rounded-lg wall-key opacity-40 shrink-0 inline-flex items-center justify-center"
+                      className="p-2 rounded-lg wood-key opacity-45 shrink-0 inline-flex items-center justify-center"
                     >
                       <GoogleSearchIcon className="w-4 h-4" />
                     </button>
@@ -371,7 +370,7 @@ export function App() {
                     disabled={history.length === 0}
                     title="تراجع"
                     aria-label="تراجع"
-                    className="p-2 rounded-lg wall-key disabled:opacity-40 shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wood-key disabled:opacity-45 shrink-0 cursor-pointer"
                   >
                     <UndoArrowIcon className="w-4 h-4" />
                   </button>
@@ -381,7 +380,7 @@ export function App() {
                     disabled={!plainText}
                     title="حذف النص"
                     aria-label="حذف النص"
-                    className="p-2 rounded-lg wall-key !text-rose-700 dark:!text-rose-400 disabled:opacity-40 shrink-0 cursor-pointer"
+                    className="p-2 rounded-lg wood-key !text-rose-700 dark:!text-rose-400 disabled:opacity-45 shrink-0 cursor-pointer"
                   >
                     <TrashIcon className="w-4 h-4" />
                   </button>
@@ -403,10 +402,10 @@ export function App() {
                         ? 'تحديث الملاحظة'
                         : 'حفظ كملاحظة'
                     }
-                    className={`p-2 rounded-lg disabled:opacity-40 transition-colors shrink-0 cursor-pointer ${
+                    className={`p-2 rounded-lg disabled:opacity-45 transition-colors shrink-0 cursor-pointer ${
                       saveStatus === 'saved'
                         ? 'bg-emerald-600 border border-emerald-600 text-white'
-                        : 'wall-key'
+                        : 'wood-key'
                     }`}
                   >
                     {saveStatus === 'saved' ? (
@@ -442,7 +441,7 @@ export function App() {
                     onClick={() => setFontSize((s) => Math.min(34, s + 2))}
                     title="تكبير الخط"
                     aria-label="تكبير الخط"
-                    className="p-1.5 rounded-md wall-key cursor-pointer"
+                    className="p-1.5 rounded-md wood-key cursor-pointer"
                   >
                     <ZoomInIcon className="w-4 h-4" />
                   </button>
@@ -451,13 +450,13 @@ export function App() {
                     onClick={() => setFontSize((s) => Math.max(16, s - 2))}
                     title="تصغير الخط"
                     aria-label="تصغير الخط"
-                    className="p-1.5 rounded-md wall-key cursor-pointer"
+                    className="p-1.5 rounded-md wood-key cursor-pointer"
                   >
                     <ZoomOutIcon className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--muted)] tabular-nums whitespace-nowrap shrink-0">
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-[var(--wood-text-muted)] tabular-nums whitespace-nowrap shrink-0">
                   <span>{wordCount} كلمة</span>
                   <span aria-hidden="true">·</span>
                   <span>{charCount} حرف</span>
@@ -497,15 +496,15 @@ export function App() {
               className="px-4 sm:px-5 py-3 bg-[var(--panel)] text-[var(--ink)] leading-relaxed"
             />
 
-            <div className="rounded-b-[13px] px-3 sm:px-5 py-1.5 border-t border-[var(--hairline)] bg-[var(--panel-alt)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
-              <div className="inline-flex items-center p-0.5 bg-[var(--deck)] rounded-lg gap-0.5">
+            <div className="wood-bar-bottom px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="inline-flex items-center p-0.5 bg-[var(--wood-well)] border border-[var(--wood-divider)] rounded-lg gap-0.5">
                 <button
                   type="button"
                   onClick={() => setTypingMode('transliterate')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     typingMode === 'transliterate'
-                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'wood-key'
+                      : 'text-[var(--wood-text-muted)] hover:text-[var(--wood-text)]'
                   }`}
                 >
                   تحويل الإنجليزية
@@ -515,8 +514,8 @@ export function App() {
                   onClick={() => setTypingMode('visual_only')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     typingMode === 'visual_only'
-                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'wood-key'
+                      : 'text-[var(--wood-text-muted)] hover:text-[var(--wood-text)]'
                   }`}
                 >
                   الماوس فقط
@@ -526,8 +525,8 @@ export function App() {
                   onClick={() => setTypingMode('disabled')}
                   className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     typingMode === 'disabled'
-                      ? 'bg-[var(--key)] text-[var(--ink)] shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'wood-key'
+                      : 'text-[var(--wood-text-muted)] hover:text-[var(--wood-text)]'
                   }`}
                 >
                   تعطيل التحويل
@@ -536,29 +535,28 @@ export function App() {
               <div className="flex flex-wrap items-center gap-3 text-[11px]">
                 {activeNote && (
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[var(--accent)] truncate max-w-[160px]">
+                    <span className="font-semibold text-[var(--wood-accent-text)] truncate max-w-[160px]">
                       {activeNote.title}
                     </span>
                     <button
                       type="button"
                       onClick={handleSaveAsNewNote}
-                      className="text-[var(--ink)]/80 hover:text-[var(--ink)] underline underline-offset-2 cursor-pointer"
+                      className="text-[var(--wood-text)]/90 hover:text-[var(--wood-text)] underline underline-offset-2 cursor-pointer"
                     >
                       حفظ كجديدة
                     </button>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true" className="text-[var(--wood-text-muted)]">·</span>
                     <button
                       type="button"
                       onClick={handleStartNewNote}
-                      className="text-[var(--ink)]/80 hover:text-[var(--ink)] underline underline-offset-2 cursor-pointer"
+                      className="text-[var(--wood-text)]/90 hover:text-[var(--wood-text)] underline underline-offset-2 cursor-pointer"
                     >
                       ملاحظة جديدة
                     </button>
                   </div>
                 )}
-                <span className="hidden md:inline">اضغط Shift مرتين للتبديل بين العربية والإنجليزية</span>
+                <span className="hidden md:inline text-[var(--wood-text-muted)]">اضغط Shift مرتين للتبديل بين العربية والإنجليزية</span>
               </div>
-            </div>
             </div>
           </div>
 
